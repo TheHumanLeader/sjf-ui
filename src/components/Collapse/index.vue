@@ -1,94 +1,85 @@
 <template>
   <div class="sjf-control sjf-collapse" :style="style">
-    <section v-for="(item, index) in props.items" :key="item.value">
-      <h3>
-        <button
-          :id="id + '-h-' + index"
-          type="button"
-          :disabled="item.disabled"
-          :aria-expanded="model.includes(item.value)"
-          :aria-controls="id + '-p-' + index"
-          @click="toggle(item.value)"
-        >
-          <span>{{ item.title }}</span
-          ><SJFIcon
-            name="expand_more"
-            :size="size"
-            :class="{ open: model.includes(item.value) }"
-          />
-        </button>
-      </h3>
-      <div
-        :id="id + '-p-' + index"
-        class="sjf-collapse-region"
-        :class="{ open: model.includes(item.value) }"
-        :inert="!model.includes(item.value)"
-        role="region"
-        :aria-labelledby="id + '-h-' + index"
-      >
-        <div>
-          <div class="sjf-collapse-content">
-            <slot :name="String(item.value)" :item="item">{{
-              item.content
-            }}</slot>
-          </div>
-        </div>
+    <div :id="triggerId" ref="triggerElement" class="sjf-collapse-trigger" @click="toggle">
+      <slot name="trigger" :open="open" :toggle="toggle" :attrs="triggerAttrs">
+        <slot :open="open" :toggle="toggle" :attrs="triggerAttrs">
+          <SJFButton :size="size" :disabled="disabled" v-bind="triggerAttrs" variant="text">
+            {{ props.label ?? '展开内容' }}
+          </SJFButton>
+        </slot>
+      </slot>
+    </div>
+    <div
+      :id="panelId"
+      ref="panel"
+      class="sjf-collapse-region"
+      :class="{ open }"
+      :inert="!open"
+      role="region"
+      :aria-labelledby="triggerId"
+    >
+      <div class="sjf-collapse-content">
+        <slot name="content" :open="open" :close="close" />
       </div>
-    </section>
+    </div>
   </div>
 </template>
+
 <script setup vapor lang="ts">
-import { useId } from 'vue'
-import SJFIcon from '../Icon/index.vue'
-import { useSjfControl, useSjfValue, type SjfValue } from '../shared/control'
-import type { SjfCollapseProps } from './index'
-const props = defineProps<SjfCollapseProps>()
-const emit = defineEmits<{ 'update:modelValue': [value: SjfValue[]] }>()
-const { style, size } = useSjfControl(props),
-  id = 'sjf-collapse-' + useId()
-const model = useSjfValue<SjfValue[]>(
-  () => props.modelValue,
-  (v) => emit('update:modelValue', v),
-  [],
-)
-function toggle(value: SjfValue) {
-  model.value = model.value.includes(value)
-    ? model.value.filter((v) => v !== value)
-    : props.accordion
-      ? [value]
-      : [...model.value, value]
+import { computed, useId, useTemplateRef, watch } from 'vue'
+import SJFButton from '../Button/index.vue'
+import { useSjfListContext } from '../List/context'
+import { useSjfControl, useSjfValue } from '../shared/control'
+import type { SjfCollapseProps, SjfCollapseTriggerSlot } from './index'
+
+const props = withDefaults(defineProps<SjfCollapseProps>(), {
+  modelValue: undefined,
+  disabled: undefined,
+})
+const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>()
+defineSlots<{
+  default?: (props: SjfCollapseTriggerSlot) => unknown
+  trigger?: (props: SjfCollapseTriggerSlot) => unknown
+  content?: (props: { open: boolean; close: () => void }) => unknown
+}>()
+
+const list = useSjfListContext()
+const { style, size, disabled } = useSjfControl({
+  get size() { return props.size ?? list?.size.value },
+  get disabled() { return props.disabled },
+})
+const open = useSjfValue(() => props.modelValue, (value) => emit('update:modelValue', value), false)
+const id = 'sjf-collapse-' + useId()
+const triggerId = id + '-trigger'
+const panelId = id + '-panel'
+const triggerElement = useTemplateRef<HTMLElement>('triggerElement')
+const panel = useTemplateRef<HTMLElement>('panel')
+const triggerAttrs = computed(() => ({ 'aria-expanded': open.value, 'aria-controls': panelId }))
+
+function toggle(): void {
+  if (!disabled.value) open.value = !open.value
 }
+
+function close(): void {
+  open.value = false
+}
+
+watch(disabled, (value) => {
+  if (value) close()
+})
+watch(open, (value) => {
+  if (!value && panel.value?.contains(document.activeElement)) {
+    triggerElement.value?.querySelector<HTMLElement>('button,input,a[href],[tabindex]')?.focus()
+  }
+}, { flush: 'sync' })
 </script>
+
 <style scoped>
 .sjf-collapse {
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: var(--sjf-c-rd);
-  overflow: hidden;
+  min-inline-size: 0;
 }
-.sjf-collapse section + section {
-  border-top: 1px solid var(--md-sys-color-outline-variant);
-}
-.sjf-collapse h3 {
-  margin: 0;
-  font-size: inherit;
-}
-.sjf-collapse h3 button {
+.sjf-collapse-trigger {
   display: flex;
-  align-items: center;
-  gap: var(--sjf-c-pd);
-  width: 100%;
-  min-height: var(--sjf-c-h);
-  padding: var(--sjf-c-pd);
-  text-align: left;
-}
-.sjf-collapse h3 button > span:first-child {
-  flex: 1;
-}
-.sjf-collapse .sjf-icon {
-  transition: transform var(--sjf-motion-normal);
-}
-.sjf-collapse .sjf-icon.open {
-  transform: rotate(180deg);
 }
 .sjf-collapse-region {
   display: grid;
@@ -100,16 +91,11 @@ function toggle(value: SjfValue) {
 }
 .sjf-collapse-region.open {
   grid-template-rows: 1fr;
-  visibility: visible;
+  visibility: inherit;
   transition-delay: 0s;
 }
-.sjf-collapse-region > div {
-  min-height: 0;
-  overflow: hidden;
-}
 .sjf-collapse-content {
-  padding: 0 var(--sjf-c-pd) var(--sjf-c-pd);
-  line-height: 1.75;
-  color: var(--md-sys-color-on-surface-variant);
+  min-block-size: 0;
+  overflow: hidden;
 }
 </style>

@@ -9,6 +9,7 @@ export type SjfListRole = 'listbox' | 'menu' | 'tree' | 'tablist'
 export type SjfListItemRole = 'option' | 'menuitem' | 'treeitem' | 'tab'
 export type SjfListModelValue = unknown | unknown[] | null
 export type SjfListItemField = string | ((item: unknown, index: number) => unknown)
+export type SjfListItemHeightMode = 'auto' | 'fixed'
 
 export interface SjfListProps {
   modelValue?: SjfListModelValue
@@ -18,12 +19,14 @@ export interface SjfListProps {
   itemIcon?: SjfListItemField
   itemValue?: SjfListItemField
   itemDisabled?: SjfListItemField
+  itemHeightMode?: SjfListItemHeightMode
   activeColor?: string
   height?: string | number
   horizontal?: boolean
   multiple?: boolean
   size?: SjfSize
   type?: SjfListType
+  showTreeLines?: boolean
   ariaLabel?: string
 }
 

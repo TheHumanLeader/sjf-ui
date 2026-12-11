@@ -3,7 +3,7 @@
     <p class="page-kicker">GENERAL · COMPONENT 002</p>
     <h1 class="page-title">List 列表</h1>
     <p class="page-subtitle">
-      SJFList 是 Menu、Tree 与横向 Tabs 共用的排列和 active 基础。数据映射适合快速使用，SJFItem 插槽适合复杂内容。
+      SJFList 提供列表、菜单、树与标签页的排列和选中状态。数据映射适合快速使用，SJFItem 插槽适合复杂内容。
     </p>
 
     <section class="section">
@@ -48,8 +48,121 @@
 
     <section class="section">
       <div class="section-head">
-        <h2>Ordered Size</h2>
-        <p>List 的 size 会传递给内部 SJFItem，统一改变行高、内边距、间距、文字和图标。</p>
+        <h2>List + Dropdown 多级菜单</h2>
+        <p>菜单栏用 ← / → 移动，按 ↓ 打开下拉。进入菜单后用 ↑ / ↓ 移动，→ 打开子菜单，← 或 Esc 返回上一级。</p>
+      </div>
+      <article class="demo-card">
+        <div class="demo-stage menu-demo-stage">
+          <SJFList type="menu" horizontal aria-label="项目菜单栏">
+            <SJFDropdown menu>
+              <template #default="{ attrs, open }">
+                <SJFItem v-bind="attrs" :active="open" title="项目操作" icon="more_horiz">
+                  <template #append><SJFIcon name="expand_more" size="sm" /></template>
+                </SJFItem>
+              </template>
+              <template #content="{ closeAll }">
+                <SJFList type="menu" aria-label="项目操作">
+                  <SJFDropdown menu>
+                    <template #default="{ attrs, open }">
+                      <SJFItem v-bind="attrs" :active="open" title="分享" icon="share">
+                        <template #append><SJFIcon name="chevron_right" size="sm" /></template>
+                      </SJFItem>
+                    </template>
+                    <template #content="{ closeAll: closeShare }">
+                      <SJFList type="menu" aria-label="分享">
+                        <SJFItem title="复制链接" icon="link" @click="chooseMenuAction('复制链接', closeShare)" />
+                        <SJFDropdown menu>
+                          <template #default="{ attrs, open }">
+                            <SJFItem v-bind="attrs" :active="open" title="导出" icon="download">
+                              <template #append><SJFIcon name="chevron_right" size="sm" /></template>
+                            </SJFItem>
+                          </template>
+                          <template #content="{ closeAll: closeExport }">
+                            <SJFList type="menu" aria-label="导出">
+                              <SJFItem title="导出 PDF" icon="picture_as_pdf" @click="chooseMenuAction('导出 PDF', closeExport)" />
+                              <SJFItem title="导出 CSV" icon="table_view" @click="chooseMenuAction('导出 CSV', closeExport)" />
+                            </SJFList>
+                          </template>
+                        </SJFDropdown>
+                      </SJFList>
+                    </template>
+                  </SJFDropdown>
+                  <SJFItem title="归档" icon="archive" @click="chooseMenuAction('归档', closeAll)" />
+                  <SJFItem title="暂不可用" icon="lock" disabled />
+                </SJFList>
+              </template>
+            </SJFDropdown>
+            <SJFItem :active="false" title="编辑项目" icon="edit" @click="lastMenuAction = '编辑项目'" />
+          </SJFList>
+          <output class="demo-result">最近操作：{{ lastMenuAction || '尚未选择' }}</output>
+        </div>
+      </article>
+      <div class="code-card">
+        <pre><code>&lt;SJFList type="menu" horizontal aria-label="项目菜单栏"&gt;
+  &lt;SJFDropdown menu&gt;
+    &lt;template #default="{ attrs, open }"&gt;
+      &lt;SJFItem v-bind="attrs" :active="open" title="项目操作" /&gt;
+    &lt;/template&gt;
+    &lt;template #content&gt;
+      &lt;SJFList type="menu" aria-label="项目操作"&gt;
+        &lt;SJFDropdown menu&gt;
+          &lt;template #default="{ attrs, open }"&gt;
+            &lt;SJFItem v-bind="attrs" :active="open" title="分享" /&gt;
+          &lt;/template&gt;
+          &lt;template #content="{ closeAll }"&gt;
+            &lt;SJFList type="menu" aria-label="分享"&gt;
+              &lt;SJFItem title="复制链接" @click="closeAll" /&gt;
+            &lt;/SJFList&gt;
+          &lt;/template&gt;
+        &lt;/SJFDropdown&gt;
+      &lt;/SJFList&gt;
+    &lt;/template&gt;
+  &lt;/SJFDropdown&gt;
+  &lt;SJFItem :active="false" title="编辑项目" @click="lastMenuAction = '编辑项目'" /&gt;
+&lt;/SJFList&gt;</code></pre>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>List + Collapse 折叠菜单</h2>
+      </div>
+      <article class="demo-card">
+        <div class="demo-stage list-stage">
+          <SJFList aria-label="可折叠的项目列表">
+            <SJFCollapse>
+              <template #default="{ attrs, open }">
+                <SJFItem v-bind="attrs" :active="open" title="项目资料" icon="folder">
+                  <template #append><SJFIcon :name="open ? 'expand_less' : 'expand_more'" size="sm" /></template>
+                </SJFItem>
+              </template>
+              <template #content>
+                <SJFList class="collapse-demo-children" aria-label="项目资料">
+                  <SJFItem title="项目说明" icon="description" />
+                  <SJFCollapse>
+                    <template #default="{ attrs, open }">
+                      <SJFItem v-bind="attrs" :active="open" title="交付文件" icon="folder">
+                        <template #append><SJFIcon :name="open ? 'expand_less' : 'expand_more'" size="sm" /></template>
+                      </SJFItem>
+                    </template>
+                    <template #content>
+                      <SJFList class="collapse-demo-children" aria-label="交付文件">
+                        <SJFItem title="交付清单" icon="checklist" />
+                      </SJFList>
+                    </template>
+                  </SJFCollapse>
+                </SJFList>
+              </template>
+            </SJFCollapse>
+          </SJFList>
+        </div>
+      </article>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>尺寸与行高</h2>
+        <p>List 的 size 会传递给内部 SJFItem。auto 允许内容撑高行，fixed 使用对应档位的控件高度。</p>
       </div>
 
       <div class="hero-actions list-size-actions">
@@ -65,10 +178,24 @@
         </button>
       </div>
 
+      <div class="hero-actions list-size-actions" role="group" aria-label="行高模式">
+        <button
+          v-for="mode in itemHeightModes"
+          :key="mode"
+          class="secondary-action list-size-button"
+          :class="{ selected: itemHeightMode === mode }"
+          :aria-pressed="itemHeightMode === mode"
+          type="button"
+          @click="itemHeightMode = mode"
+        >
+          {{ mode }}
+        </button>
+      </div>
+
       <article class="demo-card">
         <div class="demo-titlebar">
           <strong>Size inheritance</strong>
-          <code>size="{{ listSize }}"</code>
+          <code>size="{{ listSize }}" item-height-mode="{{ itemHeightMode }}"</code>
         </div>
         <div class="demo-stage list-stage">
           <SJFList
@@ -79,6 +206,7 @@
             item-icon="icon"
             item-value="id"
             :size="listSize"
+            :item-height-mode="itemHeightMode"
             aria-label="尺寸演示"
           />
         </div>
@@ -190,6 +318,18 @@
         <p>Tree 使用同一套 active 模型；展开状态由上层持有，节点仍然是 SJFItem。</p>
       </div>
 
+      <div class="hero-actions list-size-actions">
+        <button
+          class="secondary-action list-size-button"
+          :class="{ selected: showTreeLines }"
+          :aria-pressed="showTreeLines"
+          type="button"
+          @click="showTreeLines = !showTreeLines"
+        >
+          层级连线
+        </button>
+      </div>
+
       <article class="demo-card">
         <div class="demo-titlebar">
           <strong>Project tree</strong>
@@ -199,6 +339,7 @@
           <SJFList
             v-model="treeActive"
             type="tree"
+            :show-tree-lines="showTreeLines"
             aria-label="项目文件树"
           >
             <SJFItem
@@ -225,10 +366,16 @@
               :inert="!treeOpen"
               role="group"
             >
-              <div class="tree-children">
-                <SJFItem value="components" title="components" icon="folder_open" />
-                <SJFItem value="list" title="List" subtitle="index.vue" icon="description" />
-                <SJFItem value="item" title="Item" subtitle="index.vue" icon="description" />
+              <div class="tree-children sjf-list-tree-group">
+                <div class="sjf-list-tree-node">
+                  <SJFItem value="components" title="components" icon="folder_open" />
+                </div>
+                <div class="sjf-list-tree-node">
+                  <SJFItem value="list" title="List" subtitle="index.vue" icon="description" />
+                </div>
+                <div class="sjf-list-tree-node">
+                  <SJFItem value="item" title="Item" subtitle="index.vue" icon="description" />
+                </div>
               </div>
             </div>
 
@@ -238,7 +385,7 @@
       </article>
 
       <div class="code-card">
-        <pre><code>&lt;SJFList v-model="active" type="tree"&gt;
+        <pre><code>&lt;SJFList v-model="active" type="tree" show-tree-lines&gt;
   &lt;SJFItem value="src" :aria-expanded="open" @click="open = !open"&gt;
     &lt;template #content&gt;src&lt;/template&gt;
     &lt;template #append&gt;...&lt;/template&gt;
@@ -250,8 +397,10 @@
     :inert="!open"
     role="group"
   &gt;
-    &lt;div class="tree-children"&gt;
-      &lt;SJFItem value="components" title="components" /&gt;
+    &lt;div class="tree-children sjf-list-tree-group"&gt;
+      &lt;div class="sjf-list-tree-node"&gt;
+        &lt;SJFItem value="components" title="components" /&gt;
+      &lt;/div&gt;
     &lt;/div&gt;
   &lt;/div&gt;
 &lt;/SJFList&gt;</code></pre>
@@ -275,6 +424,7 @@
             class="horizontal-tree"
             type="tree"
             horizontal
+            :show-tree-lines="showTreeLines"
             aria-label="横向组件树"
           >
             <SJFItem
@@ -302,7 +452,7 @@
               role="group"
             >
               <div class="horizontal-tree-children">
-                <span class="horizontal-tree-connector" aria-hidden="true" />
+                <span class="sjf-list-tree-connector" aria-hidden="true" />
                 <SJFItem value="icon" title="Icon" icon="category" />
                 <SJFItem value="list" title="List" icon="view_list" />
                 <SJFItem value="item" title="Item" icon="view_agenda" />
@@ -313,9 +463,10 @@
       </article>
 
       <div class="code-card">
-        <pre><code>&lt;SJFList v-model="active" type="tree" horizontal&gt;
+        <pre><code>&lt;SJFList v-model="active" type="tree" horizontal show-tree-lines&gt;
   &lt;SJFItem value="components" :aria-expanded="open" /&gt;
   &lt;div role="group" class="horizontal-tree-branch"&gt;
+    &lt;span class="sjf-list-tree-connector" aria-hidden="true" /&gt;
     &lt;SJFItem value="icon" title="Icon" /&gt;
     &lt;SJFItem value="list" title="List" /&gt;
   &lt;/div&gt;
@@ -379,9 +530,11 @@
             <tr><td><code>multiple</code></td><td>boolean</td><td>启用多 active</td></tr>
             <tr><td><code>horizontal</code></td><td>boolean</td><td>横向 List，默认 false</td></tr>
             <tr><td><code>height</code></td><td>string | number</td><td>限制总高度，溢出时启用两端分页滚动</td></tr>
+            <tr><td><code>item-height-mode</code></td><td>auto | fixed</td><td>默认 auto，随内容增高。fixed 使用每项 size 对应的控件高度</td></tr>
             <tr><td><code>size</code></td><td>SjfSize</td><td>mn | sm | nm | md | lg，内部 Item 自动继承</td></tr>
             <tr><td><code>activeColor</code></td><td>CSS color</td><td>active 前景色及状态底色</td></tr>
             <tr><td><code>type</code></td><td>list | menu | tree | tabs</td><td>自动映射 ARIA role</td></tr>
+            <tr><td><code>show-tree-lines</code></td><td>boolean</td><td>在 tree 模式下显示层级连线，默认 false</td></tr>
           </tbody>
         </table>
       </div>
@@ -391,9 +544,12 @@
 
 <script setup vapor lang="ts">
 import { ref } from 'vue'
+import SJFCollapse from '@/components/Collapse/index.vue'
+import SJFDropdown from '@/components/Dropdown/index.vue'
 import SJFIcon from '@/components/Icon/index.vue'
 import SJFItem from '@/components/Item/index.vue'
 import SJFList from '@/components/List/index.vue'
+import type { SjfListItemHeightMode } from '@/components/List'
 import type { SjfBuiltinSize } from '@/core/size'
 
 const menuItems = [
@@ -432,23 +588,42 @@ const pageItems = [
 ]
 
 const menuActive = ref('inbox')
+const lastMenuAction = ref('')
+function chooseMenuAction(label: string, closeAll: () => void): void {
+  lastMenuAction.value = label
+  closeAll()
+}
 const multiActive = ref<string[]>(['design', 'code'])
 const tabActive = ref('overview')
 const customActive = ref(true)
 const listSize = ref<SjfBuiltinSize>('nm')
+const itemHeightMode = ref<SjfListItemHeightMode>('auto')
 const sizeActive = ref('compact')
 const verticalPageActive = ref('overview')
 const horizontalPageActive = ref('overview')
 const treeActive = ref('components')
 const treeOpen = ref(true)
+const showTreeLines = ref(true)
 const horizontalTreeActive = ref('list')
 const horizontalTreeOpen = ref(true)
 const sizes: SjfBuiltinSize[] = ['mn', 'sm', 'nm', 'md', 'lg']
+const itemHeightModes: SjfListItemHeightMode[] = ['auto', 'fixed']
 </script>
 
 <style scoped>
 .list-stage {
   max-width: 440px;
+}
+
+.menu-demo-stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sjf-gap-nm);
+}
+
+.collapse-demo-children {
+  margin-inline-start: calc(var(--sjf-pd-nm) + var(--sjf-icon-nm));
 }
 
 .list-size-actions {
@@ -485,12 +660,6 @@ const sizes: SjfBuiltinSize[] = ['mn', 'sm', 'nm', 'md', 'lg']
   background: var(--md-sys-color-primary-container);
   color: var(--md-sys-color-on-primary-container);
   font-weight: 800;
-}
-
-.tree-children {
-  display: grid;
-  gap: 2px;
-  padding-left: calc(var(--sjf-pd-nm) + var(--sjf-icon-nm));
 }
 
 .tree-chevron {
@@ -591,14 +760,6 @@ const sizes: SjfBuiltinSize[] = ['mn', 'sm', 'nm', 'md', 'lg']
   gap: 6px;
   overflow: hidden;
   white-space: nowrap;
-}
-
-.horizontal-tree-connector {
-  width: 22px;
-  height: 1px;
-  flex: none;
-  margin-inline: 2px;
-  background: color-mix(in srgb, var(--md-sys-color-outline) 55%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {

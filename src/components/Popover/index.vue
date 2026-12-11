@@ -4,6 +4,7 @@
     class="sjf-control sjf-popover-trigger"
     :style="style"
     @click="clicked"
+    @keydown="triggerKeydown"
     @mouseenter="enter"
     @mouseleave="leave"
     @focusin="enter"
@@ -27,10 +28,11 @@
         class="sjf-control sjf-panel sjf-popover"
         :class="{ 'sjf-tooltip-panel': props.tooltip }"
         :style="style"
-        :role="props.tooltip ? 'tooltip' : 'dialog'"
+        :role="props.tooltip ? 'tooltip' : props.popupRole === 'menu' ? undefined : 'dialog'"
         :aria-label="
-          props.tooltip ? undefined : (props.title ?? props.label ?? '浮层')
+          props.tooltip || props.popupRole === 'menu' ? undefined : (props.title ?? props.label ?? '浮层')
         "
+        @keydown="panelKeydown"
         @mouseenter="enter"
         @mouseleave="leave"
       >
@@ -43,12 +45,16 @@ import { computed, ref, useId, onBeforeUnmount, watch, nextTick } from 'vue'
 import SJFButton from '../Button/index.vue'
 import { useSjfControl, useSjfValue } from '../shared/control'
 import { useSjfFloating } from '../shared/floating'
-import type { SjfPopoverProps } from './index'
+import type { SjfPopoverProps, SjfPopoverTriggerSlot } from './index'
 const props = withDefaults(defineProps<SjfPopoverProps>(), {
   modelValue: undefined,
   disabled: undefined,
 })
 const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>()
+defineSlots<{
+  trigger?: (props: SjfPopoverTriggerSlot) => unknown
+  default?: (props: { close: () => void }) => unknown
+}>()
 const { style, size, disabled } = useSjfControl(props)
 const open = useSjfValue(
   () => props.modelValue,
@@ -62,13 +68,16 @@ let timer: ReturnType<typeof setTimeout> | undefined
 const { mount } = useSjfFloating(open, anchor, panel, close, () => ({
   placement: props.placement ?? 'bottom-start',
 }))
+const isSideMenu = computed(() =>
+  props.popupRole === 'menu' && /^(left|right)/.test(props.placement ?? ''),
+)
 const triggerAttrs = computed(() =>
   props.tooltip
     ? { 'aria-describedby': open.value ? id : undefined }
     : {
         'aria-expanded': open.value,
         'aria-controls': id,
-        'aria-haspopup': 'dialog' as const,
+        'aria-haspopup': props.popupRole ?? 'dialog',
       },
 )
 function close() {
@@ -80,6 +89,25 @@ function toggle() {
 function clicked() {
   if ((props.trigger ?? 'click') === 'click') toggle()
 }
+function triggerKeydown(event: KeyboardEvent) {
+  if (props.popupRole !== 'menu' || disabled.value || props.trigger === 'manual') return
+  if (event.key !== (isSideMenu.value ? 'ArrowRight' : 'ArrowDown')) return
+  event.preventDefault()
+  open.value = true
+}
+function panelKeydown(event: KeyboardEvent) {
+  if (event.key !== 'ArrowLeft' || !isSideMenu.value || !open.value) return
+  event.preventDefault()
+  event.stopPropagation()
+  close()
+  focusTrigger()
+}
+function focusTrigger() {
+  anchor.value
+    ?.querySelector<HTMLElement>('button,input,a[href],[tabindex]')
+    ?.focus()
+}
+defineExpose({ focusTrigger })
 function enter() {
   if (timer) clearTimeout(timer)
   if (props.trigger === 'hover' && !disabled.value) open.value = true
@@ -115,10 +143,7 @@ watch(
 watch(
   open,
   (value) => {
-    if (!value && panel.value?.contains(document.activeElement))
-      anchor.value
-        ?.querySelector<HTMLElement>('button,input,[tabindex]')
-        ?.focus()
+    if (!value && panel.value?.contains(document.activeElement)) focusTrigger()
   },
   { flush: 'sync' },
 )

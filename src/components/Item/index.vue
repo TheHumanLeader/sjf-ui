@@ -1,7 +1,11 @@
 <template>
   <button
     class="sjf-item"
-    :class="{ 'is-active': resolvedActive, 'has-subtitle': hasSubtitle }"
+    :class="{
+      'is-active': resolvedActive,
+      'has-subtitle': hasSubtitle,
+      'is-fixed-height': list?.itemHeightMode.value === 'fixed',
+    }"
     :style="rootStyle"
     :data-active="resolvedActive || undefined"
     :data-size="effectiveSize"
@@ -90,7 +94,9 @@ const rootStyle = computed<CSSProperties>(() => ({
   '--sjf-item-padding-y': resolvedSize.value.paddingY,
   '--sjf-item-gap': resolvedSize.value.gap,
   '--sjf-item-radius': resolvedSize.value.radius,
-  '--sjf-item-title-font-size': resolvedSize.value.titleFontSize,
+  '--sjf-item-title-font-size': hasSubtitle.value
+    ? resolvedSize.value.compactTitleFontSize
+    : resolvedSize.value.titleFontSize,
   '--sjf-item-subtitle-font-size': resolvedSize.value.subtitleFontSize,
   '--sjf-icon-size': resolvedSize.value.iconSize,
   ...(props.activeColor?.trim()
@@ -115,7 +121,7 @@ function handleClick(event: MouseEvent): void {
 .sjf-item {
   width: var(--sjf-item-inline-size, 100%);
   min-width: 0;
-  min-height: var(--sjf-item-min-height, 40px);
+  min-height: var(--sjf-item-min-height, 32px);
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
@@ -127,6 +133,23 @@ function handleClick(event: MouseEvent): void {
   transition:
     color var(--sjf-motion-duration-short, 120ms) var(--sjf-motion-easing-standard, ease),
     background-color var(--sjf-motion-duration-short, 120ms) var(--sjf-motion-easing-standard, ease);
+}
+
+.sjf-item:has(> .sjf-item__prepend.is-icon-box) {
+  --sjf-item-icon-inset: max(
+    0px,
+    calc((var(--sjf-item-min-height, 32px) - var(--sjf-icon-size, 20px)) / 2)
+  );
+  padding-inline: var(--sjf-item-icon-inset);
+  column-gap: var(--sjf-item-icon-inset);
+}
+
+.sjf-item.is-fixed-height {
+  box-sizing: border-box;
+  height: var(--sjf-item-min-height, 32px);
+  grid-template-rows: minmax(0, 1fr);
+  padding-block: 0;
+  overflow: hidden;
 }
 
 .sjf-item:hover:not(:disabled) {
@@ -159,8 +182,9 @@ function handleClick(event: MouseEvent): void {
 }
 
 .sjf-item__prepend.is-icon-box {
-  inline-size: var(--sjf-icon-size, 24px);
-  block-size: var(--sjf-icon-size, 24px);
+  justify-self: start;
+  inline-size: var(--sjf-icon-size, 20px);
+  block-size: var(--sjf-icon-size, 20px);
 }
 
 .sjf-item__content {
@@ -168,6 +192,20 @@ function handleClick(event: MouseEvent): void {
   display: grid;
   align-content: center;
   gap: 2px;
+}
+
+.sjf-item.is-fixed-height .sjf-item__content {
+  max-block-size: 100%;
+  align-content: safe center;
+  overflow: hidden;
+}
+
+.sjf-item.is-fixed-height.has-subtitle .sjf-item__content {
+  row-gap: 0;
+}
+
+.sjf-item.is-fixed-height :is(.sjf-item__title, .sjf-item__subtitle) {
+  line-height: 1.2;
 }
 
 .sjf-item__title,
@@ -178,14 +216,14 @@ function handleClick(event: MouseEvent): void {
 }
 
 .sjf-item__title {
-  font-size: var(--sjf-item-title-font-size, 14px);
+  font-size: var(--sjf-item-title-font-size, 12px);
   font-weight: 650;
   line-height: 1.35;
 }
 
 .sjf-item__subtitle {
   color: color-mix(in srgb, currentColor 72%, transparent);
-  font-size: var(--sjf-item-subtitle-font-size, 12px);
+  font-size: var(--sjf-item-subtitle-font-size, 10px);
   line-height: 1.35;
 }
 

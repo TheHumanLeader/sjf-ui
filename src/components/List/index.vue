@@ -30,6 +30,7 @@
         'is-bounded': hasBoundedHeight,
         'is-horizontal': props.horizontal,
         'is-multiple': props.multiple,
+        'show-tree-lines': resolvedType === 'tree' && props.showTreeLines,
       }"
       :data-size="effectiveSize"
       :data-type="resolvedType"
@@ -42,8 +43,14 @@
       @wheel="handleWheel"
       @pointerdown="cancelScroll"
       @touchstart.passive="cancelScroll"
-      @keydown="cancelScroll"
+      @keydown="handleKeydown"
     >
+      <span
+        v-if="!props.multiple"
+        ref="activeIndicatorOrigin"
+        class="sjf-list__indicator-origin"
+        aria-hidden="true"
+      ></span>
       <div
         v-if="!props.multiple"
         class="sjf-list__active-indicator"
@@ -111,11 +118,12 @@ import {
   watch,
   type CSSProperties,
 } from 'vue'
-import { useSjfBaseSize } from '../../core/size'
+import { getSjfSizeValue, useSjfBaseSize } from '../../core/size'
 import { prefersSjfReducedMotion } from '../../core/motion'
 import SJFIcon from '../Icon/index.vue'
 import SJFItem from '../Item/index.vue'
 import { SJF_LIST_CONTEXT_KEY } from './context'
+import { getSjfListIndicatorGeometry } from './indicator'
 import { createSjfListScroll, getSjfListWheelDelta } from './scroll'
 import {
   getSjfListItemRole,
@@ -150,6 +158,7 @@ const slots = defineSlots<{
 const globalBaseSize = useSjfBaseSize()
 const uncontrolledValue = shallowRef<SjfListModelValue>(props.multiple ? [] : null)
 const listViewport = ref<HTMLElement | null>(null)
+const activeIndicatorOrigin = ref<HTMLElement | null>(null)
 const canPageBackward = ref(false)
 const canPageForward = ref(false)
 const activeIndicatorVisible = ref(false)
@@ -164,6 +173,7 @@ const resolvedList = computed(() => props.list ?? [])
 const resolvedType = computed<SjfListType>(() => props.type ?? 'list')
 const resolvedRole = computed<SjfListRole>(() => getSjfListRole(resolvedType.value))
 const effectiveSize = computed(() => props.size ?? globalBaseSize.value)
+const itemHeightMode = computed(() => props.itemHeightMode ?? 'auto')
 const resolvedActiveColor = computed(() =>
   props.activeColor?.trim() || 'var(--md-sys-color-primary)',
 )
@@ -192,6 +202,12 @@ const itemDisabledField = computed<SjfListItemField>(() => props.itemDisabled ??
 const rootStyle = computed<CSSProperties>(() => ({
   '--sjf-list-active-color': resolvedActiveColor.value,
   ...(resolvedHeight.value ? { '--sjf-list-height': resolvedHeight.value } : {}),
+  ...(resolvedType.value === 'tree' && !props.horizontal
+    ? {
+        '--sjf-list-tree-indent': `calc(${getSjfSizeValue('padding', effectiveSize.value)} + ${getSjfSizeValue('icon', effectiveSize.value)})`,
+        '--sjf-list-tree-line-start': `calc(${getSjfSizeValue('controlHeight', effectiveSize.value)} / 2)`,
+      }
+    : {}),
 }))
 
 function updatePagingState(): void {
@@ -212,7 +228,8 @@ function updatePagingState(): void {
 
 function updateActiveIndicator(): void {
   const viewport = listViewport.value
-  if (!viewport || props.multiple) {
+  const origin = activeIndicatorOrigin.value
+  if (!viewport || !origin || props.multiple) {
     resetActiveIndicator()
     return
   }
@@ -223,19 +240,20 @@ function updateActiveIndicator(): void {
     return
   }
 
-  const viewportRect = viewport.getBoundingClientRect()
-  const itemRect = item.getBoundingClientRect()
-  const x = itemRect.left - viewportRect.left + viewport.scrollLeft
-  const y = itemRect.top - viewportRect.top + viewport.scrollTop
+  const geometry = getSjfListIndicatorGeometry(origin.getBoundingClientRect(), item.getBoundingClientRect())
+  if (!geometry) {
+    resetActiveIndicator()
+    return
+  }
   const radius = typeof getComputedStyle === 'undefined'
     ? 'var(--sjf-rd-sm, 6px)'
     : getComputedStyle(item).borderRadius
 
   const nextStyle = {
-    '--sjf-list-active-x': `${x}px`,
-    '--sjf-list-active-y': `${y}px`,
-    '--sjf-list-active-width': `${itemRect.width}px`,
-    '--sjf-list-active-height': `${itemRect.height}px`,
+    '--sjf-list-active-x': `${geometry.x}px`,
+    '--sjf-list-active-y': `${geometry.y}px`,
+    '--sjf-list-active-width': `${geometry.width}px`,
+    '--sjf-list-active-height': `${geometry.height}px`,
     '--sjf-list-active-radius': radius || 'var(--sjf-rd-sm, 6px)',
   }
 
@@ -318,6 +336,34 @@ function cancelScroll(): void {
   smoothScroll.cancel()
 }
 
+function handleKeydown(event: KeyboardEvent): void {
+  cancelScroll()
+  if (resolvedType.value !== 'menu' || event.defaultPrevented) return
+
+  const next = props.horizontal ? 'ArrowRight' : 'ArrowDown'
+  const previous = props.horizontal ? 'ArrowLeft' : 'ArrowUp'
+  if (![next, previous, 'Home', 'End'].includes(event.key)) return
+
+  const viewport = listViewport.value
+  if (!viewport) return
+  const current = (event.target as Element | null)?.closest('[role="menuitem"]')
+  if (current?.closest('[role="menu"]') !== viewport) return
+
+  const items = Array.from(viewport.querySelectorAll<HTMLElement>(
+    '[role="menuitem"]:not(:disabled):not([aria-disabled="true"])',
+  )).filter((item) => item.closest('[role="menu"]') === viewport && !item.closest('[inert]'))
+  if (items.length === 0) return
+
+  event.preventDefault()
+  const at = items.indexOf(current as HTMLElement)
+  if (event.key === 'Home') items[0].focus()
+  else if (event.key === 'End') items.at(-1)?.focus()
+  else {
+    const step = event.key === next ? 1 : -1
+    items[(at + step + items.length) % items.length].focus()
+  }
+}
+
 function scrollDuration(input: 'page' | 'wheel'): number {
   // Keep a short, functional transition in reduced-motion mode, without effects.
   const reduced = prefersSjfReducedMotion()
@@ -343,7 +389,7 @@ function handleWheel(event: WheelEvent): void {
 }
 
 watch(
-  () => [props.horizontal, props.height, props.multiple, effectiveSize.value],
+  () => [props.horizontal, props.height, props.multiple, effectiveSize.value, itemHeightMode.value],
   () => {
     cancelScroll()
     void nextTick(updateLayoutState)
@@ -430,6 +476,7 @@ function getRenderKey(item: unknown, index: number): string | number | symbol {
 
 provide(SJF_LIST_CONTEXT_KEY, {
   size: effectiveSize,
+  itemHeightMode,
   activeColor: resolvedActiveColor,
   itemRole,
   isActive,
@@ -448,7 +495,7 @@ onMounted(() => {
     mutationObserver = new MutationObserver(updateLayoutState)
     mutationObserver.observe(listViewport.value, {
       attributes: true,
-      attributeFilter: ['data-active'],
+      attributeFilter: ['data-active', 'data-size'],
       childList: true,
       characterData: true,
       subtree: true,
@@ -488,6 +535,7 @@ onBeforeUnmount(() => {
 
 .sjf-list {
   --sjf-item-inline-size: 100%;
+  --sjf-list-tree-line: transparent;
 
   position: relative;
   min-width: 0;
@@ -502,9 +550,76 @@ onBeforeUnmount(() => {
   z-index: 1;
 }
 
+.sjf-list.show-tree-lines {
+  --sjf-list-tree-line: var(--md-sys-color-outline);
+}
+
+.sjf-list[data-type='tree']:not(.is-horizontal) :deep(.sjf-list-tree-group) {
+  display: grid;
+  gap: 2px;
+}
+
+.sjf-list[data-type='tree']:not(.is-horizontal) :deep(.sjf-list-tree-node) {
+  --sjf-list-tree-branch-start: min(
+    var(--sjf-list-tree-line-start),
+    calc(var(--sjf-list-tree-indent) - 4px)
+  );
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--sjf-list-tree-indent) minmax(0, 1fr);
+}
+
+.sjf-list[data-type='tree']:not(.is-horizontal) :deep(.sjf-list-tree-node > *) {
+  grid-column: 2;
+}
+
+.sjf-list[data-type='tree']:not(.is-horizontal) :deep(.sjf-list-tree-node::before) {
+  content: '';
+  grid-area: 1 / 1;
+  align-self: start;
+  box-sizing: border-box;
+  block-size: 50%;
+  margin-inline-start: var(--sjf-list-tree-branch-start);
+  border-block-end: 1px solid var(--sjf-list-tree-line);
+  pointer-events: none;
+}
+
+.sjf-list[data-type='tree']:not(.is-horizontal) :deep(.sjf-list-tree-node:last-child::before) {
+  border-inline-start: 1px solid var(--sjf-list-tree-line);
+  border-end-start-radius: 4px;
+}
+
+.sjf-list[data-type='tree']:not(.is-horizontal) :deep(.sjf-list-tree-node:not(:last-child)::after) {
+  content: '';
+  position: absolute;
+  inset-block: 0 -2px;
+  inset-inline-start: var(--sjf-list-tree-branch-start);
+  border-inline-start: 1px solid var(--sjf-list-tree-line);
+  pointer-events: none;
+}
+
+.sjf-list[data-type='tree'].is-horizontal :deep(.sjf-list-tree-connector) {
+  inline-size: 22px;
+  block-size: 1px;
+  flex: none;
+  margin-inline: 2px;
+  background: var(--sjf-list-tree-line);
+}
+
+.sjf-list__indicator-origin,
 .sjf-list__active-indicator {
   position: absolute;
   inset: 0 auto auto 0;
+  pointer-events: none;
+}
+
+.sjf-list__indicator-origin {
+  width: 1px;
+  height: 1px;
+  visibility: hidden;
+}
+
+.sjf-list__active-indicator {
   z-index: 0;
   width: var(--sjf-list-active-width, 0px);
   height: var(--sjf-list-active-height, 0px);
@@ -515,7 +630,6 @@ onBeforeUnmount(() => {
     transparent
   );
   opacity: 0;
-  pointer-events: none;
   transform: translate3d(
     var(--sjf-list-active-x, 0px),
     var(--sjf-list-active-y, 0px),
@@ -607,6 +721,7 @@ onBeforeUnmount(() => {
 }
 
 .sjf-list.is-horizontal :deep(.sjf-item) {
+  align-self: safe center;
   flex: none;
 }
 

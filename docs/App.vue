@@ -39,8 +39,8 @@
         </button>
 
         <button class="theme-toggle docs-motion-toggle" type="button" aria-label="切换动画预览" @click="togglePreviewMotion">动画：{{ previewMotion === 'full' ? '完整' : previewMotion === 'system' ? '系统' : '减少' }}</button>
-        <a class="icon-link" href="#/components" aria-label="组件总览">42</a>
-        <span class="version-chip">v0.1</span>
+        <a class="icon-link" href="#/components" aria-label="组件总览">{{ componentCatalog.length }}</a>
+        <span class="version-chip">v{{ version }}</span>
         <a
           class="icon-link"
           href="https://github.com/TheHumanLeader/sjf-ui"
@@ -87,6 +87,7 @@
 
 <script setup vapor lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { version } from '../package.json'
 import { readStoredSjfTheme, setSjfTheme, type SjfThemeName } from '@/core/theme'
 import HomePage from './pages/HomePage.vue'
 import FoundationsPage from './pages/FoundationsPage.vue'
@@ -113,7 +114,7 @@ interface NavigationGroup {
 }
 
 const navigation: NavigationGroup[] = [
-  { title: '开始', items: [{label:'SJF-UI',path:'/'},{label:'组件总览 · 42',path:'/components'},{label:'设计基础',path:'/foundations'}] },
+  { title: '开始', items: [{label:'SJF-UI',path:'/'},{label:`组件总览 · ${componentCatalog.length}`,path:'/components'},{label:'设计基础',path:'/foundations'}] },
   ...componentGroups,
 ]
 

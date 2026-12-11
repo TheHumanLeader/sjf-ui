@@ -1,6 +1,6 @@
 # SjfList
 
-`SjfList` 是 Menu、Tree 与横向 Tabs 共用的列表选择基础。首版只负责排列、数据映射、active 状态与语义类型；异步节点等 Tree 专属能力属于上层组件。
+`SjfList` 提供菜单、树和横向标签页共用的排列、数据映射、选中状态与语义。
 
 ## Data driven
 
@@ -27,9 +27,11 @@
 - 翻页和滚轮使用同一逐帧缓动控制器：重复输入累加目标、反向输入立即转向，触摸 / 指针 / 键盘操作可打断。横向 List 也支持用纵向滚轮翻动。
 - 普通模式翻页 320ms、滚轮 160ms；减少动态效果时保留更短的 180ms / 120ms 纯滚动过渡，不添加位移或缩放效果。
 - `size` 使用 SJF Ordered Size，并传递给内部 `SjfItem`。
+- `item-height-mode` 默认 `auto`，每项以当前 `size` 对应的控件高度为下限，随内容增高。设为 `fixed` 时，每项固定为其 `size` 对应的控件高度，超出的内容会被裁切。数据映射和插槽中的 `SjfItem` 都遵循此设置。
 - 单选时 `v-model` 为一个值；`multiple` 时为值数组。
 - 字段映射接受 key、点路径或 resolver function。
 - `type` 支持 `list`、`menu`、`tree`、`tabs`，并自动生成正确的 ARIA role。
+- `show-tree-lines` 在 `type="tree"` 时显示层级连线，默认 `false`。竖向树用 `sjf-list-tree-group` 包裹同组节点，每个 `sjf-list-tree-node` 内放一个 `SjfItem`，有下级时将下一组放在该 Item 之后。横向树可在父项和子组之间放置 `sjf-list-tree-connector`。切换连线时保留节点缩进、展开状态与选中状态。
 
 ## Active Motion
 
@@ -84,6 +86,8 @@ Multiple Active 保持原来的 Item 级独立填充逻辑，不由 active 数�
 系统启用 `prefers-reduced-motion: reduce` 时，两类 active 动画都会自动缩短到近乎即时。
 
 ## Composition
+
+`type="menu"` 支持方向键、Home 和 End 导航。用 `SJFDropdown menu` 包裹菜单，并把子级 Dropdown 的触发器换成 `SJFItem`，即可组合多级菜单。用 `SJFCollapse` 配合 `SJFItem` 可在列表内部展开子级。
 
 ```vue
 <SJFList>

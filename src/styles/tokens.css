@@ -51,63 +51,63 @@
   --sjf-auto-on-surface-container-highest: #000000;
 
   /* Ordered Size System: mn < sm < nm < md < lg */
-  --sjf-pd-mn: 4px;
-  --sjf-pd-sm: 8px;
-  --sjf-pd-nm: 12px;
-  --sjf-pd-md: 16px;
-  --sjf-pd-lg: 24px;
+  --sjf-pd-mn: 2px;
+  --sjf-pd-sm: 4px;
+  --sjf-pd-nm: 8px;
+  --sjf-pd-md: 12px;
+  --sjf-pd-lg: 16px;
 
-  --sjf-mg-mn: 4px;
-  --sjf-mg-sm: 8px;
-  --sjf-mg-nm: 12px;
-  --sjf-mg-md: 16px;
-  --sjf-mg-lg: 24px;
+  --sjf-mg-mn: 2px;
+  --sjf-mg-sm: 4px;
+  --sjf-mg-nm: 8px;
+  --sjf-mg-md: 12px;
+  --sjf-mg-lg: 16px;
 
-  --sjf-gap-mn: 4px;
-  --sjf-gap-sm: 8px;
-  --sjf-gap-nm: 12px;
-  --sjf-gap-md: 16px;
-  --sjf-gap-lg: 24px;
+  --sjf-gap-mn: 2px;
+  --sjf-gap-sm: 4px;
+  --sjf-gap-nm: 8px;
+  --sjf-gap-md: 12px;
+  --sjf-gap-lg: 16px;
 
-  --sjf-rd-mn: 4px;
-  --sjf-rd-sm: 6px;
-  --sjf-rd-nm: 8px;
-  --sjf-rd-md: 12px;
-  --sjf-rd-lg: 16px;
+  --sjf-rd-mn: 2px;
+  --sjf-rd-sm: 4px;
+  --sjf-rd-nm: 6px;
+  --sjf-rd-md: 8px;
+  --sjf-rd-lg: 12px;
 
-  --sjf-shadow-mn: 0 1px 2px rgb(0 0 0 / 0.10);
-  --sjf-shadow-sm: 0 1px 3px rgb(0 0 0 / 0.12);
-  --sjf-shadow-nm: 0 2px 6px rgb(0 0 0 / 0.12);
-  --sjf-shadow-md: 0 3px 10px rgb(0 0 0 / 0.14);
-  --sjf-shadow-lg: 0 6px 18px rgb(0 0 0 / 0.16);
+  --sjf-shadow-mn: 0 1px 1px rgb(0 0 0 / 0.08);
+  --sjf-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.10);
+  --sjf-shadow-nm: 0 1px 3px rgb(0 0 0 / 0.12);
+  --sjf-shadow-md: 0 2px 6px rgb(0 0 0 / 0.12);
+  --sjf-shadow-lg: 0 3px 10px rgb(0 0 0 / 0.14);
 
-  --sjf-control-h-mn: 28px;
-  --sjf-control-h-sm: 32px;
-  --sjf-control-h-nm: 40px;
-  --sjf-control-h-md: 48px;
-  --sjf-control-h-lg: 56px;
+  --sjf-control-h-mn: 24px;
+  --sjf-control-h-sm: 28px;
+  --sjf-control-h-nm: 32px;
+  --sjf-control-h-md: 40px;
+  --sjf-control-h-lg: 48px;
 
-  --sjf-icon-mn: 18px;
-  --sjf-icon-sm: 20px;
-  --sjf-icon-nm: 24px;
-  --sjf-icon-md: 28px;
-  --sjf-icon-lg: 32px;
+  --sjf-icon-mn: 16px;
+  --sjf-icon-sm: 18px;
+  --sjf-icon-nm: 20px;
+  --sjf-icon-md: 24px;
+  --sjf-icon-lg: 28px;
 
-  --sjf-font-mn: 11px;
-  --sjf-font-sm: 12px;
-  --sjf-font-nm: 14px;
-  --sjf-font-md: 15px;
-  --sjf-font-lg: 16px;
+  --sjf-font-mn: 10px;
+  --sjf-font-sm: 11px;
+  --sjf-font-nm: 12px;
+  --sjf-font-md: 14px;
+  --sjf-font-lg: 15px;
 
-  --sjf-label-w-mn: 72px;
-  --sjf-label-w-sm: 84px;
-  --sjf-label-w-nm: 96px;
-  --sjf-label-w-md: 112px;
-  --sjf-label-w-lg: 132px;
+  --sjf-label-w-mn: 64px;
+  --sjf-label-w-sm: 72px;
+  --sjf-label-w-nm: 84px;
+  --sjf-label-w-md: 96px;
+  --sjf-label-w-lg: 112px;
 
   --sjf-line-mn: 1px;
   --sjf-line-sm: 1px;
   --sjf-line-nm: 1px;
-  --sjf-line-md: 2px;
+  --sjf-line-md: 1px;
   --sjf-line-lg: 2px;
 }

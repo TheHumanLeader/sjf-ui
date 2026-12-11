@@ -1,7 +1,8 @@
 # Dropdown · v0.1
 
-- 组合 Popover 与 Menu，不另建定位或 active 动画；选择后关闭并发出稳定 value。
-- 打开聚焦首项，方向键跳过禁用项；选择或 Escape 后归还触发器焦点。
+- Dropdown 负责触发、定位和浮层开关。默认插槽或 `trigger` 放触发器，`content` 放浮层内容。自定义触发器可以绑定插槽提供的 `attrs` 来关联浮层。
+- 嵌套 Dropdown 默认向右打开。点击父层内容可关闭其子层，点击整条分支外部可关闭该分支。`close` 关闭当前层，`closeAll` 关闭当前层及其上级，并归还焦点到最外层触发器。
+- 与 `SJFList type="menu"` 组合时启用 `menu`。方向键移动焦点，右键打开子菜单，左键或 Escape 返回上一级。
 
 ## 视觉与集成
 

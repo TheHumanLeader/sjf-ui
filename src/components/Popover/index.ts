@@ -9,4 +9,11 @@ export interface SjfPopoverProps {
   trigger?: 'click' | 'hover' | 'manual'
   disabled?: boolean
   tooltip?: boolean
+  popupRole?: 'dialog' | 'menu'
+}
+
+export interface SjfPopoverTriggerSlot {
+  open: boolean
+  toggle: () => void
+  attrs: Record<string, string | boolean | undefined>
 }

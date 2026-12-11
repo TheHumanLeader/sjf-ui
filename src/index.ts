@@ -86,8 +86,6 @@ export { default as SjfUpload, default as SJFUpload } from './components/Upload/
 export * from './components/Upload'
 export { default as SjfTabs, default as SJFTabs } from './components/Tabs/index.vue'
 export * from './components/Tabs'
-export { default as SjfMenu, default as SJFMenu } from './components/Menu/index.vue'
-export * from './components/Menu'
 export { default as SjfBreadcrumbs, default as SJFBreadcrumbs } from './components/Breadcrumbs/index.vue'
 export * from './components/Breadcrumbs'
 export { default as SjfPagination, default as SJFPagination } from './components/Pagination/index.vue'

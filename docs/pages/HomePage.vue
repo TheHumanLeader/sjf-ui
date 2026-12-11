@@ -8,7 +8,7 @@
         默认遵循 Material 3，同时把信息密度、办公实用性和长期可维护性放在同等重要的位置。
       </p>
       <div class="hero-actions">
-        <a class="primary-action" href="#/components">浏览全部 42 个组件</a>
+        <a class="primary-action" href="#/components">浏览全部 {{ componentCatalog.length }} 个组件</a>
         <a class="secondary-action" href="#/foundations">阅读设计基础</a>
       </div>
     </section>
@@ -41,7 +41,7 @@
         </article>
         <article class="spec-card">
           <p class="page-kicker">COMPONENT LIBRARY</p>
-          <h3>42 个组件 · 一套设计语言</h3>
+          <h3>{{ componentCatalog.length }} 个组件 · 一套设计语言</h3>
           <p>完整表单、单选滑动导航、数据表格以及模态反馈。组件总览可搜索用途，并直接进入交互示例。</p>
         </article>
       </div>
@@ -49,4 +49,6 @@
   </div>
 </template>
 
-<script setup vapor lang="ts"></script>
+<script setup vapor lang="ts">
+import { componentCatalog } from '../catalog'
+</script>

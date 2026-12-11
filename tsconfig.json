@@ -18,5 +18,5 @@
       "@docs/*": ["docs/*"]
     }
   },
-  "include": ["src/**/*.ts", "src/**/*.vue", "docs/**/*.ts", "docs/**/*.vue", "vite.docs.config.ts"]
+  "include": ["src/**/*.ts", "src/**/*.vue", "docs/**/*.ts", "docs/**/*.vue", "vite.*.config.ts"]
 }

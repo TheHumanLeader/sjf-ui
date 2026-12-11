@@ -1,41 +1,60 @@
 <template>
-  <SJFPopover v-bind="forwarded" v-model="open"
-    ><template v-if="slots.trigger" #trigger="binding"
-      ><slot name="trigger" v-bind="binding" /></template
-    ><SJFMenu
-      :items="props.items"
-      :size="props.size"
-      :label="props.label ?? '操作菜单'"
-      @select="select"
-  /></SJFPopover>
+  <SJFPopover
+    ref="popover"
+    v-bind="popoverProps"
+    v-model="open"
+    :size="size()"
+    :placement="props.placement ?? (parent ? 'right-start' : 'bottom-start')"
+    :popup-role="props.menu ? 'menu' : 'dialog'"
+  >
+    <template v-if="slots.default || slots.trigger" #trigger="binding">
+      <slot name="trigger" v-bind="binding">
+        <slot v-bind="binding" />
+      </slot>
+    </template>
+    <template #default="{ close }">
+      <slot name="content" :close="close" :closeAll="closeAll" />
+    </template>
+  </SJFPopover>
 </template>
+
 <script setup vapor lang="ts">
+import { computed, inject, provide, useTemplateRef } from 'vue'
 import SJFPopover from '../Popover/index.vue'
-import { computed } from 'vue'
-import SJFMenu from '../Menu/index.vue'
-import { useSjfValue, type SjfValue } from '../shared/control'
+import type { SjfPopoverTriggerSlot } from '../Popover'
+import { useSjfListContext } from '../List/context'
+import { useSjfValue } from '../shared/control'
+import { dropdownKey } from './context'
 import type { SjfDropdownProps } from './index'
+
 const props = withDefaults(defineProps<SjfDropdownProps>(), {
   modelValue: undefined,
+  disabled: undefined,
 })
-const forwarded = computed(() => {
-  const { items, ...rest } = props
-  return rest
-})
+const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>()
 const slots = defineSlots<{
-  trigger?: (props: Record<string, unknown>) => unknown
+  default?: (props: SjfPopoverTriggerSlot) => unknown
+  trigger?: (props: SjfPopoverTriggerSlot) => unknown
+  content?: (props: { close: () => void; closeAll: () => void }) => unknown
 }>()
-const emit = defineEmits<{
-  'update:modelValue': [value: boolean]
-  select: [value: SjfValue]
-}>()
-const open = useSjfValue(
-  () => props.modelValue,
-  (v) => emit('update:modelValue', v),
-  false,
-)
-function select(value: SjfValue) {
+
+const parent = inject(dropdownKey, null)
+const list = useSjfListContext()
+const popover = useTemplateRef<{ focusTrigger: () => void }>('popover')
+const open = useSjfValue(() => props.modelValue, (value) => emit('update:modelValue', value), false)
+const popoverProps = computed(() => ({
+  title: props.title,
+  label: props.label,
+  trigger: props.trigger,
+  disabled: props.disabled,
+}))
+const size = () => props.size ?? list?.size.value ?? parent?.size()
+
+function closeAll(): void {
   open.value = false
-  emit('select', value)
+  if (parent) parent.closeAll()
+  else popover.value?.focusTrigger()
 }
+
+provide(dropdownKey, { size, closeAll })
 </script>

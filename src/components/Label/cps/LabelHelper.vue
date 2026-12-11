@@ -7,13 +7,11 @@
 <script setup vapor lang="ts">
 import { computed } from 'vue'
 
-interface Props {
+const props = withDefaults(defineProps<{
   text?: string
   error?: boolean
   disabled?: boolean
-}
-
-const props = withDefaults(defineProps<Props>(), {
+}>(), {
   text: '',
   error: false,
   disabled: false,

@@ -323,29 +323,6 @@
               >active：{{ checked }}</output
             ></template
           >
-          <template v-else-if="entry.name === 'Menu'"
-            ><div class="showcase-grid">
-              <SJFMenu
-                v-model="menu"
-                :items="menuItems"
-                :size="demoSize"
-                label="工作区导航"
-              />
-              <div>
-                <p>当前空间</p>
-                <h3>{{ menu }}</h3>
-                <p class="showcase-hint">
-                  方向键移动焦点，Enter / Space 确认。
-                </p>
-              </div>
-            </div>
-            <SJFDivider /><SJFMenu
-              v-model="menu"
-              :items="menuItems"
-              :size="demoSize"
-              horizontal
-              label="横向导航"
-          /></template>
           <template v-else-if="entry.name === 'Tabs'"
             ><SJFTabs v-model="tab" :items="tabItems" :size="demoSize"
               ><template #overview
@@ -395,7 +372,7 @@
               :size="demoSize"
               :items="[
                 { label: '组件总览', href: '#/components' },
-                { label: '导航组件', href: '#/components/menu' },
+                { label: '导航组件', href: '#/components/list' },
                 { label: '面包屑' },
               ]"
           /></template>
@@ -471,11 +448,20 @@
           ></template>
           <template v-else-if="entry.name === 'Collapse'"
             ><SJFCollapse
-              v-model="sections"
-              :items="questions"
+              v-for="question in questions"
+              :key="question.value"
+              :model-value="sections.includes(question.value)"
               :size="demoSize"
-              :accordion="checked"
-            /><SJFSwitch
+              :disabled="question.disabled"
+              @update:model-value="setSection(question.value, $event)"
+            >
+              <template #default="{ attrs }">
+                <SJFButton v-bind="attrs" :size="demoSize" :disabled="question.disabled" variant="text">
+                  {{ question.title }}
+                </SJFButton>
+              </template>
+              <template #content><p>{{ question.content }}</p></template>
+            </SJFCollapse><SJFSwitch
               v-model="checked"
               v-bind="field"
               label="手风琴模式"
@@ -567,14 +553,16 @@
             ></template
           >
           <template v-else-if="entry.name === 'Dropdown'"
-            ><SJFDropdown
-              :items="actions"
-              label="更多操作"
-              :size="demoSize"
-              @select="lastAction = String($event)"
-            /><output class="demo-result"
-              >最近操作：{{ lastAction || '尚未选择' }}</output
-            ></template
+            ><SJFDropdown label="项目详情" :size="demoSize">
+              <template #default="{ attrs }">
+                <SJFButton v-bind="attrs" :size="demoSize" variant="outlined">查看详情</SJFButton>
+              </template>
+              <template #content="{ close }">
+                <p>{{ projectName }}</p>
+                <SJFButton :size="demoSize" variant="text" @click="close">关闭</SJFButton>
+              </template>
+            </SJFDropdown>
+            <a href="#/components/list">查看 List 组合的多级菜单</a></template
           >
           <template v-else-if="entry.name === 'Dialog'"
             ><SJFButton :size="demoSize" @click="dialogOpen = true"
@@ -733,7 +721,6 @@ import {
   SJFTimePicker,
   SJFUpload,
   SJFItem,
-  SJFMenu,
   SJFTabs,
   SJFDescriptions,
   SJFAlert,
@@ -788,13 +775,6 @@ const people: SjfSelectOption[] = [
   { label: '暂不可用', value: 'disabled', disabled: true },
 ]
 const cardVariants = ['outlined', 'filled', 'elevated'] as const
-const menu = ref<SjfValue | null>('inbox'),
-  menuItems = [
-    { label: '收件箱', value: 'inbox', icon: 'inbox' },
-    { label: '我的项目', value: 'projects', icon: 'folder' },
-    { label: '团队成员', value: 'team', icon: 'group' },
-    { label: '暂不可用', value: 'unavailable', disabled: true },
-  ]
 const tab = ref<SjfValue>('overview'),
   tabItems = [
     { label: '概览', value: 'overview', icon: 'dashboard' },
@@ -885,6 +865,11 @@ const sections = ref<SjfValue[]>(['size']),
       disabled: true,
     },
   ]
+function setSection(value: SjfValue, open: boolean): void {
+  sections.value = open
+    ? checked.value ? [value] : [...sections.value, value]
+    : sections.value.filter((section) => section !== value)
+}
 const tones: SjfTone[] = ['primary', 'success', 'warning', 'error', 'neutral'],
   toneLabels: Record<SjfTone, string> = {
     primary: '提示信息',
@@ -893,12 +878,6 @@ const tones: SjfTone[] = ['primary', 'success', 'warning', 'error', 'neutral'],
     error: '需要处理',
     neutral: '补充说明',
   }
-const actions = [
-  { label: '编辑项目', value: 'edit', icon: 'edit' },
-  { label: '复制链接', value: 'copy', icon: 'link' },
-  { label: '归档', value: 'archive', icon: 'archive' },
-  { label: '不可用操作', value: 'disabled', disabled: true },
-]
 const lastAction = ref(''),
   dialogOpen = ref(false),
   drawerOpen = ref(false),

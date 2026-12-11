@@ -19,12 +19,10 @@
 <script setup vapor lang="ts">
 import { computed } from 'vue'
 
-interface Props {
+const props = defineProps<{
   title?: string
   subtitle?: string
-}
-
-const props = defineProps<Props>()
+}>()
 const slots = defineSlots<{
   icon?: () => unknown
   title?: () => unknown

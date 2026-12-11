@@ -27,10 +27,10 @@ test('all component and documentation SFCs parse with the installed Vapor compil
   }
 })
 
-test('the 42-component catalog has unique routes, live sources, public types and design notes', () => {
-  assert.equal(componentCatalog.length, 42)
-  assert.equal(new Set(componentCatalog.map((entry) => entry.name)).size, 42)
-  assert.equal(new Set(componentCatalog.map((entry) => entry.path)).size, 42)
+test('the component catalog has unique routes, live sources, public types and design notes', () => {
+  assert.equal(componentCatalog.length, 41)
+  assert.equal(new Set(componentCatalog.map((entry) => entry.name)).size, componentCatalog.length)
+  assert.equal(new Set(componentCatalog.map((entry) => entry.path)).size, componentCatalog.length)
   const registry = fs.readFileSync(
     new URL('src/components/registry.ts', root),
     'utf8',

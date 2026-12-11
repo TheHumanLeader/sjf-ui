@@ -1,9 +1,12 @@
 import {
+  inject,
   nextTick,
   onBeforeUnmount,
   onMounted,
+  provide,
   shallowRef,
   watch,
+  type InjectionKey,
   type Ref,
 } from 'vue'
 import {
@@ -14,7 +17,14 @@ import {
   type SjfOverlayOptions,
 } from '../../core/overlay'
 
-const stack: symbol[] = []
+interface FloatingEntry {
+  parent: FloatingEntry | null
+  contains: (path: EventTarget[]) => boolean
+  close: () => void
+}
+
+const floatingKey: InjectionKey<FloatingEntry> = Symbol('sjf-floating')
+const stack: FloatingEntry[] = []
 export function useSjfFloating(
   open: Ref<boolean>,
   anchor: Ref<HTMLElement | null>,
@@ -23,29 +33,32 @@ export function useSjfFloating(
   options: () => SjfOverlayOptions = () => ({}),
 ) {
   const mount = shallowRef<HTMLElement | null>(null)
-  const token = Symbol('floating')
+  const entry: FloatingEntry = {
+    parent: inject(floatingKey, null),
+    contains: (path) => path.includes(anchor.value as Node) || path.includes(panel.value as Node),
+    close,
+  }
+  provide(floatingKey, entry)
   let stop: (() => void) | undefined
   let mounted = false
   let revision = 0
   function cleanup() {
     stop?.()
     stop = undefined
-    const index = stack.indexOf(token)
+    const index = stack.indexOf(entry)
     if (index >= 0) stack.splice(index, 1)
     document.removeEventListener('pointerdown', outside, true)
     document.removeEventListener('keydown', keydown, true)
   }
   function outside(event: PointerEvent) {
-    if (stack.at(-1) !== token) return
+    if (stack.at(-1) !== entry) return
     const path = event.composedPath()
-    if (
-      !path.includes(anchor.value as Node) &&
-      !path.includes(panel.value as Node)
-    )
-      close()
+    for (let current: FloatingEntry | null = entry; current && !current.contains(path); current = current.parent) {
+      current.close()
+    }
   }
   function keydown(event: KeyboardEvent) {
-    if (event.key === 'Escape' && stack.at(-1) === token) {
+    if (event.key === 'Escape' && stack.at(-1) === entry) {
       event.preventDefault()
       event.stopPropagation()
       close()
@@ -69,7 +82,7 @@ export function useSjfFloating(
       panel.value.setAttribute('popover', 'manual')
       if (!panel.value.matches(':popover-open')) panel.value.showPopover()
     }
-    stack.push(token)
+    stack.push(entry)
     stop = autoUpdateSjfOverlay(
       () => anchor.value,
       () => panel.value,

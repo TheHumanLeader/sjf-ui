@@ -13,7 +13,6 @@
 </template>
 
 <script setup vapor lang="ts">
-import '@material-symbols/font-400'
 import { computed } from 'vue'
 import { resolveSjfSizeRecipe, useSjfBaseSize } from '../../core/size'
 import { SJF_ICON_SIZE_RECIPE, type SjfIconProps } from './index'
@@ -42,6 +41,8 @@ const iconStyle = computed(() => ({
   fontVariationSettings: `'FILL' ${props.filled ? 1 : 0}`,
 }))
 </script>
+
+<style src="@material-symbols/font-400/index.css"></style>
 
 <style scoped>
 .sjf-icon {

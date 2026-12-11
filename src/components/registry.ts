@@ -26,7 +26,6 @@ import SJFInputNumber from './InputNumber/index.vue'
 import SJFSelect from './Select/index.vue'
 import SJFUpload from './Upload/index.vue'
 import SJFTabs from './Tabs/index.vue'
-import SJFMenu from './Menu/index.vue'
 import SJFBreadcrumbs from './Breadcrumbs/index.vue'
 import SJFPagination from './Pagination/index.vue'
 import SJFSteps from './Steps/index.vue'
@@ -70,7 +69,6 @@ export {
   SJFSelect,
   SJFUpload,
   SJFTabs,
-  SJFMenu,
   SJFBreadcrumbs,
   SJFPagination,
   SJFSteps,
@@ -114,7 +112,6 @@ export const sjfComponents = {
   SJFSelect,
   SJFUpload,
   SJFTabs,
-  SJFMenu,
   SJFBreadcrumbs,
   SJFPagination,
   SJFSteps,

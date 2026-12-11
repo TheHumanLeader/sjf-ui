@@ -17,6 +17,6 @@
 - `size`: 使用 SJF Ordered Size System，默认继承全局尺寸。
 - `label`: 可访问名称；未提供时图标按装饰内容隐藏于辅助技术。
 
-图标颜色始终继承当前文本色，方便在 Button、Input、Menu 与 Overlay 中复用。
+图标颜色始终继承当前文本色，方便在 Button、Input、列表菜单与 Overlay 中复用。
 
 所有 provider 必须服从同一个正方形图标盒：`inline-size === block-size === resolved icon size`。具体 glyph 可以有不同轮廓，但布局占位、视觉中心与相邻文字起点必须稳定。

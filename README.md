@@ -1,6 +1,6 @@
 # SJF-UI
 
-基于 Vue 3.6 Vapor 的办公组件库。v0.1 包含 **42 个组件**，统一 Material 3 语义色、有序尺寸、Form / Label 布局和 Overlay 浮层。
+基于 Vue 3.6 Vapor 的办公组件库。组件共享 Material 3 语义色、有序尺寸、Form / Label 布局和 Overlay 浮层。
 
 ## 本地运行
 
@@ -13,14 +13,19 @@ npm run docs:dev -- --host 127.0.0.1
 
 打开 http://127.0.0.1:5173/#/components。每个组件都有真实交互示例、尺寸切换、最简代码和核心 API。
 
-## 使用
+## 安装与使用
 
-当前为源码工作区，尚未发布 npm 包。沿用仓库的 Vite Vapor 配置，组件使用 `<script setup vapor>`。
+```sh
+npm install sjf-ui vue@3.6.0-rc.6
+```
+
+在浏览器端 Vue Vapor 应用入口导入样式。使用 Vite 编译自己的 Vapor 组件时，可参考仓库的 [Vite 配置](https://github.com/TheHumanLeader/sjf-ui/blob/main/vite.docs.config.ts)。如果 Vite 插件的 peer 版本范围拒绝 Vue 预发行版，可为该项目使用 `npm install --legacy-peer-deps`。
 
 ```ts
 import { createVaporApp } from 'vue'
 import App from './App.vue'
-import SJFUI from './src' // 标准入口包含库样式
+import SJFUI from 'sjf-ui'
+import 'sjf-ui/style.css'
 
 createVaporApp(App).use(SJFUI, {
   defaultSize: 'nm',
@@ -29,12 +34,12 @@ createVaporApp(App).use(SJFUI, {
 }).mount('#app')
 ```
 
-也可从标准入口按需导入 `SJFButton`、`SJFSelect` 等组件及对应 `Sjf*Props` 类型。直接导入单个组件文件时，另行导入 `src/styles/index.css`。
+也可按需导入 `SJFButton`、`SJFSelect` 等组件及对应 `Sjf*Props` 类型。
 
 ```vue
 <script setup vapor lang="ts">
 import { ref } from 'vue'
-import { SJFButton, SJFSelect } from './src'
+import { SJFButton, SJFSelect } from 'sjf-ui'
 const owner = ref<string | number | null>(null)
 const people = [{ label: '林沐', value: 'lin' }]
 </script>
@@ -44,6 +49,12 @@ const people = [{ label: '林沐', value: 'lin' }]
   <SJFButton icon="save">保存</SJFButton>
 </template>
 ```
+
+## 从 0.1 升级到 0.2
+
+- `SJFMenu` 已移除。使用 `SJFList type="menu"` 和 `SJFItem` 组合菜单，外层可加 `horizontal` 做横向菜单栏。
+- `SJFDropdown` 用默认插槽或 `#trigger` 放触发器，`#content` 放浮层内容。用 `SJFDropdown menu` 和 List 组合多级菜单，叶子项可以调用插槽提供的 `closeAll()`。
+- `SJFCollapse` 用默认插槽或 `#trigger` 放触发器，`#content` 放展开内容，`v-model` 改为控制单个面板的布尔值。手风琴由外层状态组合。
 
 ## 约定
 
@@ -58,19 +69,20 @@ const people = [{ label: '林沐', value: 'lin' }]
 ```sh
 npm run typecheck
 npm test
+npm run build
 npm run docs:build
 ```
 
-测试覆盖数值边界与精度、分页、文件类型和 List 平滑滚动。浏览器手工回归记录见 [验收记录](./docs/verification.md)。
+测试覆盖数值边界与精度、分页、文件类型和 List 平滑滚动。浏览器手工回归记录见 [验收记录](https://github.com/TheHumanLeader/sjf-ui/blob/main/docs/verification.md)。
 
-## v0.1 范围与边界
+## 范围与边界
 
 完整名单见 [COMPONENTS.md](./COMPONENTS.md)。日期和时间选择使用浏览器原生控件；Upload 只选择/校验并返回本地文件，不自动上传；Table 提供客户端排序、选择和分页，不包含虚拟化或服务端分页协议。后端校验、持久化和网络请求由业务负责。
 
 ## 设计规范
 
-- [Size](./docs/spec/size.md)
-- [Motion](./docs/spec/motion.md)
+- [Size](https://github.com/TheHumanLeader/sjf-ui/blob/main/docs/spec/size.md)
+- [Motion](https://github.com/TheHumanLeader/sjf-ui/blob/main/docs/spec/motion.md)
 - 各组件的 `src/components/{Name}/design.md` 记录行为和视觉约定。
 
 组件目录包含 `index.vue`、公开类型 `index.ts` 与设计说明 `design.md`；复杂组件的内部子组件放在 `cps/`。截图/矢量设计资产按需保留，不是运行依赖。

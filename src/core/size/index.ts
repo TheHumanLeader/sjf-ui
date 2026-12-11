@@ -36,29 +36,29 @@ export interface RegisterSizeOptions {
 
 const DEFAULT_DOMAINS: Record<SjfBuiltinSize, SjfSizeDomains> = {
   mn: {
+    padding: '2px', margin: '2px', gap: '2px', radius: '2px',
+    shadow: '0 1px 1px rgb(0 0 0 / 0.08)', controlHeight: '24px', icon: '16px',
+    fontSize: '10px', labelWidth: '64px', lineWidth: '1px',
+  },
+  sm: {
     padding: '4px', margin: '4px', gap: '4px', radius: '4px',
     shadow: '0 1px 2px rgb(0 0 0 / 0.10)', controlHeight: '28px', icon: '18px',
     fontSize: '11px', labelWidth: '72px', lineWidth: '1px',
   },
-  sm: {
+  nm: {
     padding: '8px', margin: '8px', gap: '8px', radius: '6px',
     shadow: '0 1px 3px rgb(0 0 0 / 0.12)', controlHeight: '32px', icon: '20px',
     fontSize: '12px', labelWidth: '84px', lineWidth: '1px',
   },
-  nm: {
+  md: {
     padding: '12px', margin: '12px', gap: '12px', radius: '8px',
     shadow: '0 2px 6px rgb(0 0 0 / 0.12)', controlHeight: '40px', icon: '24px',
     fontSize: '14px', labelWidth: '96px', lineWidth: '1px',
   },
-  md: {
+  lg: {
     padding: '16px', margin: '16px', gap: '16px', radius: '12px',
     shadow: '0 3px 10px rgb(0 0 0 / 0.14)', controlHeight: '48px', icon: '28px',
     fontSize: '15px', labelWidth: '112px', lineWidth: '2px',
-  },
-  lg: {
-    padding: '24px', margin: '24px', gap: '24px', radius: '16px',
-    shadow: '0 6px 18px rgb(0 0 0 / 0.16)', controlHeight: '56px', icon: '32px',
-    fontSize: '16px', labelWidth: '132px', lineWidth: '2px',
   },
 }
 

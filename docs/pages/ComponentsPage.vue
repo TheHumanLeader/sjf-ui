@@ -3,7 +3,7 @@
     <p class="page-kicker">THE SJF TOOLKIT</p>
     <h1 class="page-title">组件，一览无余。</h1>
     <p class="page-subtitle">
-      42
+      {{ componentCatalog.length }}
       个可组合的办公组件，共享尺寸、主题与动效。从一个按钮到一张数据表，始终保持一致。
     </p>
     <div class="catalog-tools">

@@ -1,7 +1,8 @@
 # Collapse · v0.1
 
-- 独立 header button 控制对应 region；aria-expanded/controls 关联，禁用项不响应。
-- 内容保留 DOM，采用局部 grid 行高过渡；关闭区域 inert。accordion 模式每次新打开最多一个面板。
+- 默认插槽或 `trigger` 放触发器，`content` 放展开内容。触发器可以使用 Button 或 List Item，并通过插槽提供的 `attrs` 关联展开区域。
+- `v-model` 是布尔值。多个 Collapse 可以嵌套，也可以共享外层状态来组合手风琴。
+- 折叠时保留内容 DOM，以局部 grid 行高过渡呈现，并将关闭区域设为 inert。
 
 ## 视觉与集成
 

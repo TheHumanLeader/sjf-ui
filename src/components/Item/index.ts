@@ -18,6 +18,7 @@ export const SJF_ITEM_SIZE_RECIPE = {
   gap: { domain: 'gap', offset: -1 },
   radius: { domain: 'radius', offset: -1 },
   titleFontSize: { domain: 'fontSize', offset: 0 },
-  subtitleFontSize: { domain: 'fontSize', offset: -1 },
+  compactTitleFontSize: { domain: 'fontSize', offset: -1 },
+  subtitleFontSize: { domain: 'fontSize', offset: -2 },
   iconSize: { domain: 'icon', offset: 0 },
 } satisfies SjfSizeRecipe
