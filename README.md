@@ -50,6 +50,28 @@ const people = [{ label: '林沐', value: 'lin' }]
 </template>
 ```
 
+## 内置路由器
+
+```vue
+<script setup vapor lang="ts">
+import { Router } from 'sjf-ui'
+import Home from './Home.vue'
+import Details from './Details.vue'
+
+const RouterView = new Router([
+  { path: '/', component: Home, cache: true },
+  { path: '/details', component: Details },
+])
+</script>
+
+<template>
+  <button type="button" @click="RouterView.push('/details')">详情</button>
+  <RouterView />
+</template>
+```
+
+`RouterView` 是本地变量名，可按需命名。路由在内存中维护 `history`，浏览器地址由应用自行绑定。默认启用淡入淡出，可用构造选项 `{ transition: false }` 关闭。更多用法见 [Router 设计说明](https://github.com/TheHumanLeader/sjf-ui/blob/main/src/components/Router/design.md)。
+
 ## 从 0.1 升级到 0.2
 
 - `SJFMenu` 已移除。使用 `SJFList type="menu"` 和 `SJFItem` 组合菜单，外层可加 `horizontal` 做横向菜单栏。

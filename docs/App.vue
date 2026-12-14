@@ -76,6 +76,7 @@
       <FoundationsPage v-else-if="route === '/foundations'" />
       <IconPage v-else-if="route === '/components/icon'" />
       <ListPage v-else-if="route === '/components/list'" />
+      <RouterPage v-else-if="route === '/components/router'" />
       <LabelPage v-else-if="route === '/components/label'" />
       <FormPage v-else-if="route === '/components/form'" />
       <InputPage v-else-if="route === '/components/input'" />
@@ -93,6 +94,7 @@ import HomePage from './pages/HomePage.vue'
 import FoundationsPage from './pages/FoundationsPage.vue'
 import IconPage from './pages/IconPage.vue'
 import ListPage from './pages/ListPage.vue'
+import RouterPage from './pages/RouterPage.vue'
 import LabelPage from './pages/LabelPage.vue'
 import FormPage from './pages/FormPage.vue'
 import InputPage from './pages/InputPage.vue'

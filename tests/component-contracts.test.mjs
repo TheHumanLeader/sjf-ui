@@ -28,7 +28,7 @@ test('all component and documentation SFCs parse with the installed Vapor compil
 })
 
 test('the component catalog has unique routes, live sources, public types and design notes', () => {
-  assert.equal(componentCatalog.length, 41)
+  assert.equal(componentCatalog.length, 42)
   assert.equal(new Set(componentCatalog.map((entry) => entry.name)).size, componentCatalog.length)
   assert.equal(new Set(componentCatalog.map((entry) => entry.path)).size, componentCatalog.length)
   const registry = fs.readFileSync(
@@ -39,20 +39,23 @@ test('the component catalog has unique routes, live sources, public types and de
     registry.indexOf('export const sjfComponents'),
   )
   for (const entry of componentCatalog) {
-    assert.ok(
-      registration.includes('SJF' + entry.name + ','),
-      entry.name + ' is globally registered',
-    )
+    if (entry.name === 'Router') {
+      assert.match(entry.code, /new Router\(routes\)/)
+      const exports = fs.readFileSync(new URL('src/index.ts', root), 'utf8')
+      assert.match(exports, /export \{ Router,.*from '\.\/components\/Router'/)
+    } else {
+      assert.ok(
+        registration.includes('SJF' + entry.name + ','),
+        entry.name + ' is globally registered',
+      )
+      assert.ok(entry.code.includes('SJF' + entry.name), entry.name + ' has a usage example')
+    }
     for (const file of ['index.vue', 'index.ts', 'design.md']) {
       assert.ok(
         fs.existsSync(new URL(`src/components/${entry.name}/${file}`, root)),
         entry.name + '/' + file,
       )
     }
-    assert.ok(
-      entry.code.includes('SJF' + entry.name),
-      entry.name + ' has a usage example',
-    )
     assert.ok(entry.api.length, entry.name + ' has API documentation')
   }
 })

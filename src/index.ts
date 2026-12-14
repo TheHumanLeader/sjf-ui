@@ -86,6 +86,7 @@ export { default as SjfUpload, default as SJFUpload } from './components/Upload/
 export * from './components/Upload'
 export { default as SjfTabs, default as SJFTabs } from './components/Tabs/index.vue'
 export * from './components/Tabs'
+export { Router, type Route, type RouteRegistry, type RouterOptions } from './components/Router'
 export { default as SjfBreadcrumbs, default as SJFBreadcrumbs } from './components/Breadcrumbs/index.vue'
 export * from './components/Breadcrumbs'
 export { default as SjfPagination, default as SJFPagination } from './components/Pagination/index.vue'

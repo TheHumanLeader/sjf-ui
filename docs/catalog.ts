@@ -649,6 +649,22 @@ export const componentCatalog: ComponentEntry[] = [
     ],
   },
   {
+    name: 'Router',
+    label: '路由器',
+    group: '导航组件',
+    description: '在组件内切换页面，支持内存历史、页面缓存与过渡动画。',
+    code: 'const RouterView = new Router(routes)\nRouterView.push("/details")\n// template: <RouterView />',
+    path: '/components/router',
+    api: [
+      { prop: 'component / path / cache', type: 'RouteRegistry', description: '页面组件、精确匹配的路径及缓存开关。' },
+      { prop: 'push(path) / back() / forward()', type: '方法', description: '切换页面并返回对应的 Route。' },
+      { prop: 'current / history / historyIndex', type: '只读状态', description: '当前路由、内存历史及当前位置。' },
+      { prop: 'clearCache() / refresh()', type: 'Route 方法', description: '清除缓存或重建指定路由的页面。' },
+      { prop: 'onEnter() / onError()', type: 'Route 方法', description: '订阅页面进入或 Vue 捕获的错误，返回取消订阅函数。' },
+      { prop: 'initialPath / transition', type: 'RouterOptions', description: '指定起始路径，启用、关闭或命名 CSS 过渡。' },
+    ],
+  },
+  {
     name: 'Table',
     label: '表格',
     group: '数据展示',
