@@ -56,6 +56,8 @@ export { default as SjfDivider, default as SJFDivider } from './components/Divid
 export * from './components/Divider'
 export { default as SjfSpace, default as SJFSpace } from './components/Space/index.vue'
 export * from './components/Space'
+export { default as SjfSplitter, default as SJFSplitter } from './components/Splitter/index.vue'
+export * from './components/Splitter'
 export { default as SjfEmpty, default as SJFEmpty } from './components/Empty/index.vue'
 export * from './components/Empty'
 export { default as SjfSkeleton, default as SJFSkeleton } from './components/Skeleton/index.vue'

@@ -11,6 +11,7 @@ import SJFChip from './Chip/index.vue'
 import SJFCard from './Card/index.vue'
 import SJFDivider from './Divider/index.vue'
 import SJFSpace from './Space/index.vue'
+import SJFSplitter from './Splitter/index.vue'
 import SJFEmpty from './Empty/index.vue'
 import SJFSkeleton from './Skeleton/index.vue'
 import SJFProgress from './Progress/index.vue'
@@ -54,6 +55,7 @@ export {
   SJFCard,
   SJFDivider,
   SJFSpace,
+  SJFSplitter,
   SJFEmpty,
   SJFSkeleton,
   SJFProgress,
@@ -97,6 +99,7 @@ export const sjfComponents = {
   SJFCard,
   SJFDivider,
   SJFSpace,
+  SJFSplitter,
   SJFEmpty,
   SJFSkeleton,
   SJFProgress,

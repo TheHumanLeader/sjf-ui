@@ -1,0 +1,57 @@
+<!-- Run npx vite tests/fixtures --config vite.docs.config.ts and open /item-spacing.html. -->
+<!doctype html>
+<meta charset="utf-8">
+<title>Item spacing regression</title>
+<div id="app"></div>
+<output>Running…</output>
+<script type="module">
+  import { createVaporApp } from 'vue'
+  import SJFUI from '@/sjfui'
+  import '@/styles/index.css'
+  import ItemSpacing from './ItemSpacing.vue'
+
+  createVaporApp(ItemSpacing).use(SJFUI).mount('#app')
+  await document.fonts.ready
+  const output = document.querySelector('output')
+  const bounds = el => el.getBoundingClientRect()
+  function check(actual, expected, message) {
+    if (Math.abs(actual - expected) <= 0.1) return
+    output.textContent = `${message}: expected ${expected}, got ${actual}`
+    throw new Error(output.textContent)
+  }
+
+  const tabs = document.querySelectorAll('[role="tab"]')
+  const items = document.querySelectorAll('[role="menuitem"]')
+  check(tabs.length, 4, 'Tabs')
+  check(items.length, 4, 'Menu items')
+  items.forEach((item, index) => {
+    check(item.childElementCount, [1, 2, 2, 3][index], 'Menu item parts')
+  })
+  for (const tab of tabs) {
+    tab.click()
+    await new Promise(requestAnimationFrame)
+    await Promise.all(document.getAnimations().map(animation => animation.finished))
+    const indicator = bounds(document.querySelector('.sjf-tabs .sjf-list__active-indicator.is-visible'))
+    const label = bounds(tab.querySelector('.sjf-item__title'))
+    check(label.left - indicator.left, indicator.right - label.right, tab.innerText)
+  }
+
+  for (const item of [...tabs, ...items]) {
+    const { paddingLeft, paddingRight, columnGap } = getComputedStyle(item)
+    const children = Array.from(item.children, bounds)
+    check(children[0].left - bounds(item).left, parseFloat(paddingLeft), 'Left inset')
+    check(bounds(item).right - children.at(-1).right, parseFloat(paddingRight), 'Right inset')
+    for (let i = 1; i < children.length; i++) {
+      check(children[i].left - children[i - 1].right, parseFloat(columnGap), 'Adjacent gap')
+    }
+  }
+  const titleLeft = item => bounds(item.querySelector('.sjf-item__title')).left
+  check(titleLeft(items[0]), titleLeft(items[2]), 'Text alignment')
+  check(titleLeft(items[1]), titleLeft(items[3]), 'Icon alignment')
+  for (const slot of document.querySelectorAll('.sjf-item__prepend, .sjf-item__append')) {
+    const item = bounds(slot.parentElement)
+    const box = bounds(slot)
+    check(box.top - item.top, item.bottom - box.bottom, 'Vertical alignment')
+  }
+  output.textContent = 'PASS'
+</script>

@@ -194,6 +194,27 @@ export const componentCatalog: ComponentEntry[] = [
     ],
   },
   {
+    name: 'Splitter',
+    label: '分栏',
+    group: '通用组件',
+    description: '把内容横排或竖排成多个面板，拖动分隔条调整相邻面板的宽度或高度。',
+    code: `<SJFSplitter v-model="sizes" :panels="['files', 'editor', 'info']" :min-size="12" style="height: 320px">
+  <template #files>项目文档</template>
+  <template #editor>正文</template>
+  <template #info>文档信息</template>
+</SJFSplitter>`,
+    path: '/components/splitter',
+    api: [
+      { prop: 'panels', type: 'number | string[]', description: '面板数量或按顺序排列的插槽名。默认取 v-model 的长度，未指定时分成两块。' },
+      { prop: 'v-model', type: 'number[]', description: '各面板的相对权重，默认均分。拖动时回传百分比，计算时扣除分隔条。' },
+      { prop: 'vertical', type: 'boolean', description: '默认左右排列。开启后上下排列，需为容器指定高度。' },
+      { prop: 'min-size', type: 'number', description: '单个面板最小占比，单位为 %。默认 5，超过 10 块时取均分比例的一半。' },
+      { prop: 'disabled', type: 'boolean', description: '锁定分隔条，面板内容仍可操作。' },
+      { prop: 'size', type: 'SjfSize', description: '分隔条的操作区域跟随组件尺寸。' },
+      { prop: 'default / 具名插槽', type: '{ index, size }', description: '每个面板的序号从 0 开始，size 为当前占比。指定数量时也可使用 #panel-1、#panel-2 等。' },
+    ],
+  },
+  {
     name: 'Form',
     label: '表单布局',
     group: '表单组件',

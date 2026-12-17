@@ -5,7 +5,7 @@ Ordered Size, keyboard-friendly semantics, and the existing Form / Label and
 Overlay foundations.
 
 - Existing: Icon, Item, List, Input, Label, Form.
-- General: Button, Badge, Avatar, Chip, Card, Divider, Space.
+- General: Button, Badge, Avatar, Chip, Card, Divider, Space, Splitter.
 - Forms: Checkbox, Radio, Switch, Textarea, InputNumber, Select, Slider, DatePicker, TimePicker, Upload.
 - Navigation: Tabs, Tree, Breadcrumbs, Pagination, Steps, Router.
 - Data: Table, Descriptions, Collapse, Empty, Skeleton, Progress.

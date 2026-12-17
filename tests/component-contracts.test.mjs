@@ -28,7 +28,7 @@ test('all component and documentation SFCs parse with the installed Vapor compil
 })
 
 test('the component catalog has unique routes, live sources, public types and design notes', () => {
-  assert.equal(componentCatalog.length, 42)
+  assert.equal(componentCatalog.length, 43)
   assert.equal(new Set(componentCatalog.map((entry) => entry.name)).size, componentCatalog.length)
   assert.equal(new Set(componentCatalog.map((entry) => entry.path)).size, componentCatalog.length)
   const registry = fs.readFileSync(

@@ -122,8 +122,7 @@ function handleClick(event: MouseEvent): void {
   width: var(--sjf-item-inline-size, 100%);
   min-width: 0;
   min-height: var(--sjf-item-min-height, 32px);
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  display: flex;
   align-items: center;
   gap: var(--sjf-item-gap, 8px);
   padding: var(--sjf-item-padding-y, 4px) var(--sjf-item-padding-x, 8px);
@@ -147,7 +146,6 @@ function handleClick(event: MouseEvent): void {
 .sjf-item.is-fixed-height {
   box-sizing: border-box;
   height: var(--sjf-item-min-height, 32px);
-  grid-template-rows: minmax(0, 1fr);
   padding-block: 0;
   overflow: hidden;
 }
@@ -175,19 +173,19 @@ function handleClick(event: MouseEvent): void {
 
 .sjf-item__prepend,
 .sjf-item__append {
-  min-width: 0;
+  flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
 .sjf-item__prepend.is-icon-box {
-  justify-self: start;
   inline-size: var(--sjf-icon-size, 20px);
   block-size: var(--sjf-icon-size, 20px);
 }
 
 .sjf-item__content {
+  flex: 1 1 auto;
   min-width: 0;
   display: grid;
   align-content: center;
@@ -228,7 +226,6 @@ function handleClick(event: MouseEvent): void {
 }
 
 .sjf-item__append {
-  justify-self: end;
   color: color-mix(in srgb, currentColor 72%, transparent);
 }
 </style>
