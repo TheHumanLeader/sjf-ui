@@ -1,0 +1,109 @@
+<!-- Run npx vite tests/fixtures --config vite.docs.config.ts and open /scrollbar.html. -->
+<!doctype html>
+<meta charset="utf-8">
+<title>Scrollbar regression</title>
+<div id="app"></div>
+<output>Running…</output>
+<script type="module">
+  import { createVaporApp } from 'vue'
+  import SJFUI from '@/sjfui'
+  import '@/styles/index.css'
+  import ScrollbarLayout from './ScrollbarLayout.vue'
+  const fixture = createVaporApp(ScrollbarLayout).use(SJFUI, {
+    motion: 'full',
+  }).mount('#app')
+  const output = document.querySelector('output')
+  const check = (value, name) => {
+    if (!value) {
+      output.textContent = name
+      throw new Error(name)
+    }
+  }
+  const settle = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+  const files = document.querySelector('.file-host')
+  const log = document.querySelector('.log-host')
+  const thumb = root => [...root.parentElement.querySelectorAll('.sjf-scrollbar')].find(layer =>
+    Math.abs(bounds(layer).top - bounds(root).top) < 1)?.querySelector('.is-y .sjf-scrollbar__thumb')
+  const bounds = el => el.getBoundingClientRect()
+  const resize = async height => {
+    const moving = new Promise(resolve => {
+      files.addEventListener('transitionrun', e => {
+        if (e.propertyName === 'border-right-width') resolve(true)
+      })
+      setTimeout(() => resolve(false), 1500)
+    })
+    files.querySelector('.files').style.height = height + 'px'
+    check(await moving, 'Animated space reservation')
+    await Promise.all(files.getAnimations().map(a => a.finished))
+    await settle()
+  }
+  await settle()
+  check(files.$sjf?.scrollbar && files.$sjf.scrollbar === fixture.getFiles(), 'Directive ref API')
+  check(log.$sjf?.scrollbar === fixture.getLog(), 'Component identity')
+  const controlled = document.querySelector('.controlled')
+  const plain = document.querySelector('.plain')
+  check(plain.$sjf?.scrollbar?.viewport === plain && thumb(plain).offsetWidth === 4 &&
+    plain.clientWidth === 360, 'Component props')
+  check(controlled.$sjf?.scrollbar === fixture.getExternal(), 'Explicit instance identity')
+  check(thumb(controlled).offsetWidth === 8 && controlled.clientWidth === 360, 'DOM overrides instance')
+  check(files.clientWidth === 360, 'No gutter without overflow')
+  const rail = thumb(files).parentElement
+  check(!rail.classList.contains('is-visible') && getComputedStyle(thumb(files)).borderRadius === '3px',
+    'Default hidden track and radius')
+  files.dispatchEvent(new PointerEvent('pointerenter'))
+  await resize(720)
+  check(files.clientWidth === 346 && thumb(files).offsetWidth === 10, 'Global options')
+  check(log.clientWidth === 360 && thumb(log).offsetWidth === 5, 'Local options')
+  await resize(180)
+  check(files.clientWidth === 360, 'Animated gutter removal')
+  SJFUI.setMotion('reduced')
+  SJFUI.configure({ scrollbar: { thickness: 14, color: 'rgb(100, 80, 40)' } })
+  files.querySelector('.files').style.height = '400px'
+  await settle()
+  await settle()
+  check(thumb(files).offsetWidth === 14 && thumb(log).offsetWidth === 5, 'Live defaults and local override')
+  check(getComputedStyle(thumb(log)).backgroundColor === 'rgb(100, 80, 40)', 'Live inherited color')
+  const box = files.querySelector('.files')
+  box.style.width = '520px'
+  await settle()
+  await settle()
+  check(files.clientHeight < 180, 'Two-axis reservation')
+  box.style.width = '360px'
+  box.style.height = '180px'
+  await settle()
+  await settle()
+  check(files.clientHeight === 180 && files.clientWidth === 360, 'Both tracks release space')
+  fixture.jump(9_999_999)
+  await settle()
+  const rows = log.querySelectorAll('[data-index]')
+  check(rows.length === 7 && rows[6].dataset.index === '9999999', 'Bounded final window')
+  check(Math.abs(rows[6].getBoundingClientRect().bottom - log.getBoundingClientRect().bottom) < 1, 'Last row alignment')
+  fixture.resize(7)
+  await settle()
+  check(thumb(files).offsetWidth === 7, 'Dynamic DOM attribute')
+  box.style.height = '540px'
+  await settle()
+  await settle()
+  check(thumb(plain).offsetWidth === 7, 'Live component props')
+  files.dispatchEvent(new PointerEvent('pointerleave'))
+  await settle()
+  await settle()
+  check(files.clientWidth === 360 && !rail.classList.contains('is-visible'), 'Release on pointer leave')
+  const bar = fixture.getFiles()
+  let calls = 0
+  const off = bar.onScroll(() => calls++)
+  bar.scrollToBottom()
+  check(fixture.hits() === 1 && bar.isAtBottom && calls === 1, 'Reach bottom once')
+  off()
+  bar.scrollToTop()
+  check(bar.isAtTop && calls === 1, 'Unsubscribe')
+  files.$sjf.other = true
+  fixture.toggle()
+  await settle()
+  check(files.$sjf.other && !files.$sjf.scrollbar && !bar.viewport && !controlled.$sjf, 'Clean up only our binding')
+  check(document.querySelectorAll('.sjf-scrollbar').length === 1, 'No orphan tracks')
+  fixture.toggle()
+  await settle()
+  check(fixture.getExternal().viewport === document.querySelector('.controlled'), 'Rebind on remount')
+  output.textContent = 'Passed'
+</script>

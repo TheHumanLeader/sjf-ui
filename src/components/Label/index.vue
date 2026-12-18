@@ -7,7 +7,8 @@
     :data-size="effectiveSize"
     :data-error-display="resolvedErrorDisplay"
   >
-    <template v-if="resolvedMode === 'm3'">
+    <slot v-if="bare" />
+    <template v-else-if="resolvedMode === 'm3'">
       <div class="sjf-label__stack">
         <div class="sjf-label__m3-shell">
           <div class="sjf-label__m3-content">
@@ -208,6 +209,7 @@ const globalBaseSize = useSjfBaseSize()
 const ownOption = computed(() => props.labelOption ?? {})
 const formOption = computed(() => form?.labelOption.value ?? {})
 
+const bare = computed(() => form?.cell.value || ownOption.value.bare || formOption.value.bare)
 const resolvedMode = computed(() =>
   props.mode ?? ownOption.value.mode ?? formOption.value.mode ?? 'm3',
 )
@@ -311,8 +313,9 @@ const rootClasses = computed(() => ({
   'is-filled': Boolean(props.filled),
   'is-box': resolvedMode.value.includes('box'),
   'is-m3': resolvedMode.value === 'm3',
-  'is-form-grid': Boolean(form),
-  'is-split-grid': isSplitGrid.value,
+  'is-bare': bare.value,
+  'is-form-grid': Boolean(form) && !bare.value,
+  'is-split-grid': !bare.value && isSplitGrid.value,
   'is-form-box-group': Boolean(form?.boxGroup.value && resolvedMode.value === 'horizontal-box'),
   'is-error-display-message': resolvedErrorDisplay.value === 'message',
   'is-error-display-icon': resolvedErrorDisplay.value === 'icon',
@@ -599,4 +602,5 @@ function alignToJustify(value: SjfHorizontalAlign): string {
 .sjf-label.is-disabled {
   opacity: 0.64;
 }
+.sjf-label.is-bare { display: flex; align-items: center; min-width: 0; max-width: 100%; }
 </style>

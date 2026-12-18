@@ -33,9 +33,8 @@
                 :filled="Boolean(m3Value)"
                 helper="Material 3 浮动标签"
               >
-                <input
+                <SjfInput :label-option="{ bare: true }" aria-label="用户名"
                   v-model="m3Value"
-                  class="doc-input doc-input--m3"
                   @focus="m3Focused = true"
                   @blur="m3Focused = false"
                 />
@@ -45,35 +44,35 @@
             <div>
               <div class="demo-label">horizontal</div>
               <SjfLabel label="用户名" mode="horizontal">
-                <input class="doc-input" value="张三" />
+                <SjfInput aria-label="示例值" model-value="张三" />
               </SjfLabel>
             </div>
 
             <div>
               <div class="demo-label">horizontal-box</div>
               <SjfLabel label="用户名" mode="horizontal-box">
-                <input class="doc-input doc-input--embedded" value="张三" />
+                <SjfInput :label-option="{ bare: true }" aria-label="示例值" model-value="张三" />
               </SjfLabel>
             </div>
 
             <div>
               <div class="demo-label">vertical</div>
               <SjfLabel label="用户名" mode="vertical">
-                <input class="doc-input" value="张三" />
+                <SjfInput aria-label="示例值" model-value="张三" />
               </SjfLabel>
             </div>
 
             <div>
               <div class="demo-label">vertical-box</div>
               <SjfLabel label="用户名" mode="vertical-box">
-                <input class="doc-input doc-input--embedded" value="张三" />
+                <SjfInput :label-option="{ bare: true }" aria-label="示例值" model-value="张三" />
               </SjfLabel>
             </div>
 
             <div>
               <div class="demo-label">error</div>
               <SjfLabel label="用户名" :filled="true" error helper="用户名不能为空">
-                <input class="doc-input doc-input--m3" value="" />
+                <SjfInput :label-option="{ bare: true }" aria-label="示例值" model-value="" />
               </SjfLabel>
             </div>
           </div>
@@ -112,7 +111,7 @@
                     </template>
                   </SjfLabelContent>
                 </template>
-                <input class="doc-input doc-input--embedded" value="TheHumanLeader" />
+                <SjfInput :label-option="{ bare: true }" aria-label="示例值" model-value="TheHumanLeader" />
               </SjfLabel>
             </div>
 
@@ -174,7 +173,7 @@
             <div v-for="size in sizes" :key="size" class="size-demo">
               <div class="demo-label">{{ size }}</div>
               <SjfLabel label="姓名" mode="vertical" :size="size">
-                <input class="doc-input" value="张三" />
+                <SjfInput aria-label="示例值" model-value="张三" />
               </SjfLabel>
             </div>
           </div>
@@ -188,7 +187,7 @@
         </div>
         <div class="demo-stage">
           <div class="hero-actions" style="margin-top: 0; margin-bottom: 22px">
-            <button
+            <SJFButton variant="plain"
               v-for="size in baseSizeChoices"
               :key="size"
               class="secondary-action size-switch"
@@ -197,11 +196,11 @@
               @click="changeBaseSize(size)"
             >
               {{ size }}
-            </button>
+            </SJFButton>
           </div>
 
           <SjfLabel label="全局尺寸演示" mode="horizontal" helper="切换上面的 base size，整个组件关系一起移动">
-            <input class="doc-input" value="跟随全局 Size Core" />
+            <SjfInput aria-label="示例值" model-value="跟随全局 Size Core" />
           </SjfLabel>
         </div>
       </article>
@@ -221,7 +220,7 @@
       <article class="demo-card">
         <div class="demo-stage">
           <SjfLabel label="所属部门" mode="horizontal-box" helper="内容区处于 embedded / merged 状态">
-            <input class="doc-input doc-input--embedded" value="研发中心 / 前端平台" />
+            <SjfInput :label-option="{ bare: true }" aria-label="示例值" model-value="研发中心 / 前端平台" />
           </SjfLabel>
         </div>
       </article>
@@ -269,6 +268,7 @@
 </template>
 
 <script setup vapor lang="ts">
+import SJFButton from '@/components/Button/index.vue'
 import { ref } from 'vue'
 import SjfLabel from '@/components/Label/index.vue'
 import SjfInput from '@/components/Input/index.vue'

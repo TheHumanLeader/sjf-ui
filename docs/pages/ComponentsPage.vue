@@ -7,7 +7,7 @@
       个可组合的办公组件，共享尺寸、主题与动效。从一个按钮到一张数据表，始终保持一致。
     </p>
     <div class="catalog-tools">
-      <input
+      <SJFInput size="md" clearable
         v-model="query"
         type="search"
         aria-label="筛选组件"
@@ -39,6 +39,7 @@
   </div>
 </template>
 <script setup vapor lang="ts">
+import SJFInput from '@/components/Input/index.vue'
 import { computed, ref } from 'vue'
 import { componentCatalog } from '../catalog'
 const query = ref('')
@@ -62,18 +63,7 @@ const groups = computed(() =>
   font-size: 13px;
   color: var(--md-sys-color-on-surface-variant);
 }
-.catalog-tools input {
-  flex: 1;
-  max-width: 480px;
-  padding: 14px 16px;
-  border: 1px solid var(--docs-border);
-  border-radius: 12px;
-  background: var(--md-sys-color-surface-container-lowest);
-  color: var(--md-sys-color-on-surface);
-}
-.catalog-tools input:focus {
-  border-color: var(--md-sys-color-primary);
-}
+.catalog-tools > :deep(.sjf-label) { flex: 1; max-width: 480px; }
 .catalog-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));

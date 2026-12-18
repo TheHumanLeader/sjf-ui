@@ -1,14 +1,14 @@
 <template>
   <div class="column-editor">
-    <input type="search" v-model="query" placeholder="搜索列名、字段或分组" aria-label="搜索列与分组" />
+    <SJFInput type="search" v-model="query" placeholder="搜索列名、字段或分组" aria-label="搜索列与分组" />
     <div class="filters">
-      <button v-for="option in options" :key="option" type="button" :aria-pressed="filter === option"
-        @click="filter = option">{{ option }}</button>
+      <SJFButton variant="plain" v-for="option in options" :key="option" type="button" :aria-pressed="filter === option"
+        @click="filter = option">{{ option }}</SJFButton>
     </div>
     <div v-if="query.trim() || filter !== '全部'" class="matches">
       <span>匹配 {{ matches.size }} 列</span>
-      <button type="button" :disabled="!matches.size" @click="only">仅显示匹配列</button>
-      <button type="button" @click="clear">清除筛选</button>
+      <SJFButton variant="plain" type="button" :disabled="!matches.size" @click="only">仅显示匹配列</SJFButton>
+      <SJFButton variant="plain" type="button" @click="clear">清除筛选</SJFButton>
     </div>
     <p v-else-if="props.reorderable" class="hint">拖动左侧手柄排序，拖到组名中间可加入分组。</p>
     <div class="fields" ref="fields" @pointermove="track" @pointerup="release"
@@ -19,10 +19,10 @@
           <span v-if="props.reorderable" class="handle" title="拖动调整顺序" @pointerdown.prevent="begin($event, item)">
             <SJFIcon name="drag_indicator" size="sm" />
           </span>
-          <input type="checkbox" :aria-label="'显示' + item.title" :checked="item.checked"
+          <SJFCheckbox text="" :label-option="{ bare: true }" :aria-label="'显示' + item.title" :model-value="item.checked"
             :indeterminate="item.partial" :disabled="item.checked && item.end - item.start === props.shown"
             @change="emit('change', { type: 'toggle', item })" />
-          <button type="button" class="title"
+          <SJFButton variant="plain" type="button" class="title"
             :title="item.title" :aria-expanded="item.leaf ? undefined : expanded(item)"
             @click="item.leaf ? details(item) : fold(item.id)">
             <i v-for="(kind, depth) in guides.get(item.id)" :key="depth" aria-hidden="true" class="guide" :class="kind"></i>
@@ -30,29 +30,29 @@
               <SJFIcon :name="expanded(item) ? 'expand_more' : 'chevron_right'" size="mn" />
             </i>
             <span>{{ item.title }}</span>
-          </button>
-          <input v-if="item.leaf" type="number" :aria-label="item.title + '列宽'" title="列宽 (px)"
+          </SJFButton>
+          <div v-if="item.leaf" class="width"><SJFInputNumber size="sm" :controls="false" :allow-empty="false" :aria-label="item.title + '列宽'" title="列宽 (px)"
             :min="item.leaf.minWidth ?? 64" :max="item.leaf.maxWidth ?? 1200"
-            :value="item.width" @change="width(item, $event)" />
+            :model-value="item.width" @change="width(item, $event)" /></div>
           <small v-else>{{ item.end - item.start }} 列</small>
           <div class="pin">
             <SJFSelect :aria-label="item.title + '固定位置'" :model-value="item.pin ?? ''" :options="pins"
               size="sm" @change="pin(item, $event)" />
           </div>
-          <button type="button" class="more" :aria-label="item.title + '更多设置'" :aria-expanded="active === item.id" @click="details(item)">
+          <SJFButton variant="plain" type="button" class="more" :aria-label="item.title + '更多设置'" :aria-expanded="active === item.id" @click="details(item)">
             <SJFIcon name="more_horiz" size="sm" />
-          </button>
+          </SJFButton>
         </div>
         <div v-if="active === item.id" class="details">
-          <form @submit.prevent="save(item)">
-            <input type="text" aria-label="分组名称" v-model="title" placeholder="输入新组名" />
-            <button type="submit" :disabled="!title.trim()">{{ renaming ? '重命名' : '新建分组' }}</button>
-          </form>
+          <SJFForm native @submit.prevent="save(item)">
+            <SJFInput type="text" aria-label="分组名称" v-model="title" placeholder="输入新组名" />
+            <SJFButton variant="plain" type="submit" :disabled="!title.trim()">{{ renaming ? '重命名' : '新建分组' }}</SJFButton>
+          </SJFForm>
           <div class="commands">
-            <button v-if="item.leaf" type="button" @click="apply({ type: 'width', item })">重置列宽</button>
-            <button v-else type="button" @click="renaming = !renaming; title = renaming ? item.title : ''">{{ renaming ? '新建外层分组' : '重命名分组' }}</button>
-            <button v-if="item.level" type="button" @click="apply({ type: 'lift', item })">移出分组</button>
-            <button v-if="!item.leaf" type="button" @click="apply({ type: 'ungroup', item })">解散分组</button>
+            <SJFButton variant="plain" v-if="item.leaf" type="button" @click="apply({ type: 'width', item })">重置列宽</SJFButton>
+            <SJFButton variant="plain" v-else type="button" @click="renaming = !renaming; title = renaming ? item.title : ''">{{ renaming ? '新建外层分组' : '重命名分组' }}</SJFButton>
+            <SJFButton variant="plain" v-if="item.level" type="button" @click="apply({ type: 'lift', item })">移出分组</SJFButton>
+            <SJFButton variant="plain" v-if="!item.leaf" type="button" @click="apply({ type: 'ungroup', item })">解散分组</SJFButton>
           </div>
         </div>
       </template>
@@ -61,6 +61,11 @@
   </div>
 </template>
 <script setup vapor lang="ts">
+import SJFForm from '../Form/index.vue'
+import SJFInputNumber from '../InputNumber/index.vue'
+import SJFCheckbox from '../Checkbox/index.vue'
+import SJFInput from '../Input/index.vue'
+import SJFButton from '../Button/index.vue'
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import SJFSelect from '../Select/index.vue'
 import SJFIcon from '../Icon/index.vue'
@@ -153,10 +158,9 @@ const pins = [
 function pin(item: ColumnItem, value: unknown) {
   apply({ type: 'pin', item, pin: value === 'left' || value === 'right' ? value : undefined })
 }
-function width(item: ColumnItem, event: Event) {
-  const input = event.target as HTMLInputElement
-  const width = bounded(input.valueAsNumber, item.width, Number(input.min), Number(input.max))
-  input.value = String(width)
+function width(item: ColumnItem, value: number | null) {
+  if (value == null || value === item.width) return
+  const width = bounded(value, item.width, item.leaf?.minWidth ?? 64, item.leaf?.maxWidth ?? 1200)
   emit('change', { type: 'width', item, width })
 }
 
@@ -249,17 +253,11 @@ onBeforeUnmount(cancel)
 .after { box-shadow: inset 0 -2px var(--accent); }
 .item.inside, .item:hover { background: color-mix(in srgb, var(--accent) 7%, var(--paper)); }
 .item.inside { outline: 1px solid var(--accent); outline-offset: -1px; }
-input {
-  border-radius: 4px; border: 1px solid var(--line); color: inherit; background: var(--paper);
-  font: inherit; padding: 5px 7px; min-width: 0;
-}
-input[type="search"] { flex: none; padding: 8px 10px; }
-input[type="number"], small { width: 56px; text-align: right; padding: 4px; }
-input[type="checkbox"] { accent-color: var(--accent); width: 14px; height: 14px; appearance: auto; padding: 0; }
+.width, small { flex: 0 0 56px; text-align: right; }
 .pin { flex: none; width: 76px; }
 .details { background: var(--md-sys-color-surface-container-low); padding: 8px 10px; }
 form, .commands { display: flex; align-items: center; gap: 12px; }
-form input { flex: 1; }
+form > :first-child { flex: 1; }
 .commands { flex-wrap: wrap; margin-top: 8px; }
 .details button, .more:hover { color: var(--accent); }
 .details button:disabled { opacity: .5; }

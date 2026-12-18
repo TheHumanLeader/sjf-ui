@@ -21,11 +21,11 @@
                   :data-measure-col="cell.span.leaf?.width === 'auto' ? cell.span.start : undefined">
                   {{ cell.span.title }}
                 </span>
-                <button v-if="filterable && cell.span.leaf && filterOperators(cell.span.leaf, legacy).length" type="button"
-                  class="filter-trigger" :aria-label="'筛选' + cell.span.title" :aria-pressed="conditions.has(cell.span.leaf.field)"
+                <SJFButton variant="plain" v-if="filterable && cell.span.leaf && filterOperators(cell.span.leaf, legacy).length" type="button"
+                  class="filter-trigger" aria-haspopup="dialog" :aria-expanded="filterColumn?.field === cell.span.leaf.field" :aria-label="'筛选' + cell.span.title" :aria-pressed="conditions.has(cell.span.leaf.field)"
                   @focus="revealColumn(cell.span.start)" @pointerdown.stop @click="openFilter($event, cell.span.leaf)">
                   <SJFIcon name="filter_alt" size="mn" />
-                </button>
+                </SJFButton>
                 <span v-if="cell.span.leaf" class="resize" role="separator" tabindex="0" aria-orientation="vertical"
                   :aria-label="'调整' + cell.span.title + '列宽'" :aria-valuenow="layout.axis.getSize(cell.span.start)"
                   @focus="revealColumn(cell.span.start)"
@@ -38,17 +38,18 @@
           </div>
         </div>
       </div>
-      <div ref="viewport" class="sjf-table-viewport" role="rowgroup" tabindex="0"
+      <div ref="viewport" class="sjf-table-viewport" role="rowgroup" tabindex="0" :style="hoverGutters"
         @scroll="scroll" @wheel="wheel" @keydown="keydown" @copy="copy" @paste="paste">
+        <TableScrollbar />
         <div class="grid-plane" :style="{ width: layout.width + 'px', height: range.physical + bodyHeight + 'px' }">
-          <div v-if="!count" class="grid-empty">暂无数据</div>
-          <div v-for="line in lines" :key="line.entry ? line.index : 'loading-' + line.index" :data-line="line.index" :class="{ alternate: line.index % 2 }" class="grid-line"
+          <SJFEmpty v-if="!count" class="grid-empty" title="暂无数据" />
+          <div v-for="line in lines" :key="line.domKey" :data-line="line.index" :class="{ alternate: line.index % 2 }" class="grid-line"
             role="row" :aria-rowindex="line.index + levels.length + 1" :aria-level="props.treeField && line.entry ? line.entry.level + 1 : undefined"
-            :style="{ top: nativeTop + (line.offset - top) + 'px',
-              minHeight: !line.entry || fixed ? estimate + 'px' : 'var(--sjf-c-h)',
+            :style="{ top: lineOffset(line.index) + scrollShift + 'px',
+              minHeight: !line.entry || fixed ? estimate + 'px' : editing?.r === line.index ? sizes.getSize(line.index) + 'px' : 'var(--sjf-c-h)',
               height: fixed && !line.entry?.detail ? estimate + 'px' : undefined }">
             <div v-if="!line.entry" class="grid-placeholder" role="gridcell">
-              <button v-if="line.failed" type="button" @click="blocks?.retry(line.root)">加载失败，重试</button>
+              <SJFButton variant="plain" v-if="line.failed" type="button" @click="blocks?.retry(line.root)">加载失败，重试</SJFButton>
               <span v-else>正在加载第 {{ line.root + 1 }} 行…</span>
             </div>
             <div v-else-if="line.entry.detail" class="grid-detail" role="gridcell" :style="{ width: viewWidth + 'px' }">
@@ -66,24 +67,38 @@
                   <span v-if="cell.index === 0 && (props.treeField || slots.expand)" class="grid-actions"
                     :style="{ paddingLeft: line.entry.level * 14 + 'px' }" @mousedown.stop @dblclick.stop>
                     <template v-if="props.treeField">
-                      <button v-if="children(line.entry).length" type="button" aria-label="展开子节点"
+                      <SJFButton variant="plain" v-if="children(line.entry).length" type="button" aria-label="展开子节点"
                         :aria-expanded="openTrees.has(line.entry.key)" @click="toggle(line.index, false)">
                         <SJFIcon :name="openTrees.has(line.entry.key) ? 'expand_more' : 'chevron_right'" size="sm" />
-                      </button>
+                      </SJFButton>
                       <span v-else></span>
                     </template>
-                    <button v-if="slots.expand" type="button" aria-label="展开详情"
+                    <SJFButton variant="plain" v-if="slots.expand" type="button" aria-label="展开详情"
                       :aria-expanded="openDetails.has(line.entry.key)" @click="toggle(line.index, true)">
                       <SJFIcon :name="openDetails.has(line.entry.key) ? 'indeterminate_check_box' : 'add_box'" size="mn" />
-                    </button>
+                    </SJFButton>
                   </span>
-                  <input v-if="editing?.r === line.index && editing.c === cell.index" class="sjf-table-editor"
-                    :aria-label="cell.column.title" v-model="draft" @blur="blur" @mousedown.stop @dblclick.stop />
-                  <span v-else class="cell-text" :data-measure-col="cell.column.width === 'auto' ? cell.index : undefined">
-                    <slot :name="'cell-' + cell.column.field" :value="value(line.entry, cell.column.field)"
-                      :row="line.entry.row" :index="line.root" :column="cell.column">
-                      {{ value(line.entry, cell.column.field) ?? '—' }}
+                  <SJFForm v-if="editing?.r === line.index && editing.c === cell.index" cell :size="size"
+                    class="sjf-table-editor" :content-align="cell.column.align"
+                    @focusout="editorBlur" @mousedown.stop @dblclick.stop>
+                    <slot :name="'edit-' + cell.column.field" :row="line.entry.row" :column="cell.column"
+                      :value="draft" :update="updateDraft" :commit="commitEditor" :cancel="cancelEditor">
+                      <SJFCheckbox v-if="editing?.kind === 'checkbox'" :aria-label="cell.column.title" text=""
+                        :model-value="draft === 'true'" @update:model-value="updateDraft" />
+                      <SJFInputNumber v-else-if="editing?.kind === 'number'" :aria-label="cell.column.title"
+                        :model-value="draft.trim() ? Number(draft) : null" @draft="updateDraft" @update:model-value="updateDraft" />
+                      <SJFTextarea v-else-if="cell.column.wrap" :aria-label="cell.column.title" v-model="draft" />
+                      <SJFInput v-else :aria-label="cell.column.title" v-model="draft" autocomplete="off" />
                     </slot>
+                  </SJFForm>
+                  <SJFForm v-else-if="slots['cell-' + cell.column.field]" cell :size="size"
+                    class="cell-text" :content-align="cell.column.align"
+                    :data-measure-col="cell.column.width === 'auto' ? cell.index : undefined">
+                    <slot :name="'cell-' + cell.column.field" :value="value(line.entry, cell.column.field)"
+                      :row="line.entry.row" :index="line.root" :column="cell.column" />
+                  </SJFForm>
+                  <span v-else class="cell-text" :data-measure-col="cell.column.width === 'auto' ? cell.index : undefined">
+                    {{ value(line.entry, cell.column.field) ?? '—' }}
                   </span>
                 </div>
               </template>
@@ -108,40 +123,41 @@
         </div>
       </div>
     </div>
-    <div v-if="filterColumn" class="filter-layer" @click.self="filterColumn = undefined" @keydown.esc="filterColumn = undefined">
-      <form class="filter-box" :style="filterPosition" @submit.prevent="applyFilter">
-        <strong>{{ filterColumn.title }}</strong>
+    <SJFPopover v-if="filterColumn" trigger="manual" :anchor="filterAnchor" :model-value="true" placement="bottom-end"
+      :label="filterColumn.title" @update:model-value="filterColumn = undefined">
+      <SJFForm native class="filter-box" @submit.prevent="applyFilter">
+        <strong>{{ filterColumn?.title }}</strong>
         <SJFSelect aria-label="筛选条件" v-model="operator" :options="filterOptions" size="nm" />
-        <input ref="filterInput" aria-label="筛选值" :placeholder="valuePlaceholder(operator, '输入筛选值')" v-model="filterText" />
-        <input v-if="operator === 'between'" aria-label="范围上限" placeholder="上限" v-model="upperText" required />
+        <SJFInput data-sjf-autofocus aria-label="筛选值" :placeholder="valuePlaceholder(operator, '输入筛选值')" v-model="filterText" />
+        <SJFInput v-if="operator === 'between'" aria-label="范围上限" placeholder="上限" v-model="upperText" required />
         <small v-if="filterError" role="alert">{{ filterError }}</small>
         <div>
-          <button type="button" @click="removeFilter(filterColumn.field)">清除</button>
-          <button type="button" @click="filterColumn = undefined">取消</button>
-          <button type="submit">应用</button>
+          <SJFButton variant="plain" type="button" @click="removeFilter(filterColumn.field)">清除</SJFButton>
+          <SJFButton variant="plain" type="button" @click="filterColumn = undefined">取消</SJFButton>
+          <SJFButton variant="plain" type="submit">应用</SJFButton>
         </div>
-      </form>
-    </div>
+      </SJFForm>
+    </SJFPopover>
     <TableTools v-if="props.sidebar" :items="items" :total="all.length" :shown="shown.length"
       :name="props.name" :settings="settings" :query-columns="all" :condition="advanced" :filters="filters"
       :queryable="filterable && !legacy" @query="setAdvanced" :remote="!!props.datasource" :reorderable="props.reorderable"
       :rendered="lines.length" :rendered-columns="visible.length" :has-totals="canSummarize"
       @configure="configure" @column="applyColumn" @reset="resetSettings(); restore()" />
     <div v-if="filters.length || advanced" class="filter-tags">
-      <button v-if="advanced" type="button" :title="advanced" @click="setAdvanced('')">高级查询 ×</button>
-      <button v-for="filter in filters" :key="filter.field" type="button" @click="removeFilter(filter.field)">
+      <SJFButton variant="plain" v-if="advanced" type="button" :title="advanced" @click="setAdvanced('')">高级查询 ×</SJFButton>
+      <SJFButton variant="plain" v-for="filter in filters" :key="filter.field" type="button" @click="removeFilter(filter.field)">
         {{ all.find(c => c.field === filter.field)?.title }} {{ operators[filter.operator] }} {{ filter.value }} {{ filter.upper ? '至 ' + filter.upper : '' }} ×
-      </button>
-      <button type="button" @click="advanced = ''; setFilters([])">清空筛选</button>
+      </SJFButton>
+      <SJFButton variant="plain" type="button" @click="advanced = ''; setFilters([])">清空筛选</SJFButton>
     </div>
     <div v-if="settings.pagination" class="grid-pager">
       <span>{{ pageStart + (rootCount ? 1 : 0) }} – {{ pageStart + rootCount }} · 每页 {{ settings.pageSize }} 行</span>
       <SJFPagination v-if="complete" size="sm" :total="dataLength" :page-size="settings.pageSize"
         :model-value="page" @update:model-value="changePage" />
       <div v-else class="grid-sequential">
-        <button type="button" :disabled="page === 1" @click="changePage(page - 1)">上一页</button>
+        <SJFButton variant="plain" type="button" :disabled="page === 1" @click="changePage(page - 1)">上一页</SJFButton>
         <span>第 {{ page }} 页</span>
-        <button type="button" :disabled="page >= lastPage" @click="changePage(page + 1)">下一页</button>
+        <SJFButton variant="plain" type="button" :disabled="page >= lastPage" @click="changePage(page + 1)">下一页</SJFButton>
       </div>
     </div>
     <div class="grid-status">
@@ -155,6 +171,16 @@
 </template>
 
 <script setup vapor lang="ts">
+import { SJFScrollbar } from '../Scrollbar/factory'
+import { getSjfScrollbarDefaults, SJF_SCROLLBAR_DEFAULTS } from '../Scrollbar'
+import SJFPopover from '../Popover/index.vue'
+import SJFEmpty from '../Empty/index.vue'
+import SJFCheckbox from '../Checkbox/index.vue'
+import SJFInputNumber from '../InputNumber/index.vue'
+import SJFTextarea from '../Textarea/index.vue'
+import SJFInput from '../Input/index.vue'
+import SJFForm from '../Form/index.vue'
+import SJFButton from '../Button/index.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, triggerRef, useSlots, watch } from 'vue'
 import { VirtualAxis, virtualScrollRange } from '../../core/virtual'
 import { useSjfControl } from '../shared/control'
@@ -176,16 +202,20 @@ import type { SjfTableFilter, SjfTableKey, SjfTableRow, SjfTableProps, SjfTableC
 const props = withDefaults(defineProps<SjfTableProps>(), { reorderable: true, sidebar: true, filterable: true })
 const emit = defineEmits<{ change: [changes: SjfTableChange[]]; 'column-order-change': [fields: string[]]; 'page-change': [page: number, pageSize: number]; 'filter-change': [filters: SjfTableFilter[]]; 'condition-change': [condition: string] }>()
 const slots = useSlots()
-const { style } = useSjfControl(props)
+const { style, size } = useSjfControl(props)
 const grid = ref<HTMLElement | null>(null)
 const header = ref<HTMLElement | null>(null)
 const footer = ref<HTMLElement | null>(null)
 const viewport = ref<HTMLElement | null>(null)
+const TableScrollbar = new SJFScrollbar()
+const outerWidth = ref(0)
+const outerHeight = ref(0)
 const viewWidth = ref(0)
 const bodyHeight = ref(0)
 const left = ref(0)
 const top = ref(0)
 const nativeTop = ref(0)
+const scrollShift = computed(() => nativeTop.value - top.value)
 const height = computed(() => typeof props.height === 'string' ? props.height : (props.height ?? 440) + 'px')
 const { settings, configure, resetSettings } = useTableSettings(props)
 const fixed = computed(() => settings.fixed)
@@ -221,17 +251,11 @@ const filterColumn = shallowRef<SjfTableLeaf>()
 const filterOptions = computed(() => filterColumn.value
   ? filterOperators(filterColumn.value, legacy.value).map(value => ({ value, label: operators[value] }))
   : [])
-const filterPosition = ref({ left: '0px', top: '0px' })
+const filterAnchor = shallowRef<HTMLElement>()
 const filterText = ref('')
-const filterInput = ref<HTMLInputElement | null>(null)
 const operator = ref<SjfTableFilter['operator']>('contains')
 function openFilter(event: MouseEvent, column: SjfTableLeaf) {
-  const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
-  const bounds = grid.value!.parentElement!.getBoundingClientRect()
-  filterPosition.value = {
-    left: Math.max(0, Math.min(rect.right - bounds.left - 210, bounds.width - 232)) + 'px',
-    top: Math.max(0, Math.min(rect.bottom - bounds.top + 6, bounds.height - 172)) + 'px',
-  }
+  filterAnchor.value = event.currentTarget as HTMLElement
   const current = conditions.value.get(column.field)
   const supported = filterOperators(column, legacy.value)
   const preferred = column.defsQuerySymbol
@@ -240,7 +264,6 @@ function openFilter(event: MouseEvent, column: SjfTableLeaf) {
   filterError.value = ''
   filterText.value = current?.value ?? ''
   filterColumn.value = column
-  void nextTick(() => filterInput.value?.focus({ preventScroll: true }))
 }
 function applyFilter() {
   const field = filterColumn.value!.field
@@ -323,6 +346,26 @@ const range = computed(() => {
   return virtualScrollRange(sizes.value.getTotalSize(), bodyHeight.value)
 })
 const geometry = ref(0)
+// Keep the table's track gutters even while thumbs fade out.
+// Use the outer box so gutters can disappear again when all content fits.
+const hoverGutters = computed(() => {
+  const config = getSjfScrollbarDefaults()
+  if (!config.reserve || config.visibility !== 'hover' || !outerWidth.value || !outerHeight.value) return {}
+  void geometry.value
+  const width = layout.value.axis.getTotalSize()
+  const height = sizes.value.getTotalSize()
+  const track = Math.max(1, config.thickness ?? SJF_SCROLLBAR_DEFAULTS.thickness) + 4
+  const horizontal = config.axis !== 'y' && width > outerWidth.value
+  const vertical = config.axis !== 'x' && height > outerHeight.value
+  // One overflowing axis can push the other over its limit.
+  const right = vertical || (horizontal && config.axis !== 'x' && height > outerHeight.value - track)
+  const bottom = horizontal || (vertical && config.axis !== 'y' && width > outerWidth.value - track)
+  return {
+    borderRightWidth: right ? track + 'px' : '0px',
+    borderBottomWidth: bottom ? track + 'px' : '0px',
+    transitionProperty: 'none',
+  }
+})
 const windowRows = computed<{ start: number; end: number }>(previous => {
   void geometry.value
   const next = sizes.value.window(top.value, bodyHeight.value, settings.overscanRows)
@@ -342,18 +385,46 @@ function entryAt(index: number): GridEntry | undefined {
   const row = blocks.value ? blocks.value.get(absolute) : props.rows?.[absolute]
   if (row) return makeEntry(row, absolute)
 }
-const lines = computed(() => {
+// A refresh can explicitly invalidate raw data even when the caller kept the
+// same objects and IDs. Never carry slot-local state across that boundary.
+let windowVersion = 0
+interface VisibleRow {
+  version: number
+  index: number
+  root: number
+  entry?: GridEntry
+  failed?: boolean
+  domKey: symbol
+}
+
+// Keep references only in the overlapping window. An index alone cannot identify
+// the row after replacement, filtering, tree projection or a loading transition.
+const lines = computed<VisibleRow[]>(previous => {
   void revision.value
-  void geometry.value
   const { start, end } = windowRows.value
-  return Array.from({ length: end - start }, (_, n) => {
+  if (previous?.[0]?.version !== windowVersion) previous = undefined
+  const first = previous?.[0]?.index ?? 0
+  let unchanged = previous?.length === end - start && first === start
+  const next = Array.from({ length: end - start }, (_, n) => {
     const index = start + n
     const position = pageStart.value + projection.value.getIndex(index)
     const root = localMatches.value?.[position] ?? position
-    return { index, root, entry: entryAt(index), failed: blocks.value?.failed(root),
-      offset: sizes.value.getOffset(index) }
+    const entry = entryAt(index)
+    const failed = blocks.value?.failed(root)
+    const old = previous?.[index - first]
+    if (old && old.root === root && old.failed === failed && old.entry?.row === entry?.row &&
+      old.entry?.key === entry?.key && old.entry?.level === entry?.level && old.entry?.detail === entry?.detail) return old
+    unchanged = false
+    return { version: windowVersion, index, root, entry, failed, domKey: Symbol() }
   })
+  return unchanged && previous ? previous : next
 })
+
+// Changes in measured height affect positions, not cell contents or identity.
+function lineOffset(index: number) {
+  void geometry.value
+  return sizes.value.getOffset(index)
+}
 
 function children(entry: GridEntry): SjfTableRow[] {
   const rows = props.treeField && entry.row[props.treeField]
@@ -388,6 +459,13 @@ const { cursor, selection, editing, draft, message, select, start, finish, blur,
   columns: () => layout.value.columns, reveal, editable: () => !!props.editable,
   change: changes => emit('change', changes),
 })
+watch(lines, (next, previous) => {
+  const row = cursor.value?.r
+  if (row === undefined) return
+  const old = previous[row - (previous[0]?.index ?? 0)]
+  const current = next[row - (next[0]?.index ?? 0)]
+  if (old?.entry && current && current !== old) clearSelection()
+})
 watch(() => shown.value.map(item => item.column.field), (fields, old) => {
   if (fields.length !== old.length || fields.some((field, i) => field !== old[i])) clearSelection()
 })
@@ -405,8 +483,9 @@ function* summaryEntries() {
     return
   }
   for (const line of lines.value) {
-    if (line.entry && !line.entry.detail && line.offset < top.value + bodyHeight.value
-      && line.offset + sizes.value.getSize(line.index) > top.value) yield line.entry
+    const offset = lineOffset(line.index)
+    if (line.entry && !line.entry.detail && offset < top.value + bodyHeight.value
+      && offset + sizes.value.getSize(line.index) > top.value) yield line.entry
   }
 }
 const totals = computed(() => props.summaryRow ?? aggregate(shown.value.map(p => p.column), summaryEntries(), value))
@@ -420,20 +499,34 @@ function summaryText(col: SjfTableLeaf, index: number) {
   return col.summary && col.summary !== 'sum' ? summaryNames[col.summary] + ' ' + text : text
 }
 
+function updateDraft(value: unknown) { draft.value = String(value ?? '') }
+function commitEditor() { if (finish()) viewport.value?.focus({ preventScroll: true }) }
+function cancelEditor() { finish(true); viewport.value?.focus({ preventScroll: true }) }
+function editorBlur(event: FocusEvent) {
+  if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) blur()
+}
 function selected(r: number, c: number) {
   const s = selection.value
   return !!s && r >= s.top && r <= s.bottom && c >= s.left && c <= s.right
 }
+const interactive = 'button,input,select,textarea,a,.sjf-form--cell .sjf-label'
 function pick(event: MouseEvent, r: number, c: number) {
-  if (event.button !== 0 || (event.target as Element).closest('button,input,select,textarea,a')) return
+  if (event.button !== 0 || (event.target as Element).closest(interactive)) return
   event.preventDefault()
   if (finish()) select(r, c, event.shiftKey)
 }
 function editCell(event: MouseEvent, r: number, c: number) {
-  if (!(event.target as Element).closest('button,input,select,textarea,a')) start(r, c)
+  if ((event.target as Element).closest(interactive)) return
+  // Read the offset before the display text is replaced by the editor.
+  const text = (event.currentTarget as HTMLElement).querySelector(':scope > .cell-text')
+  const position = document.caretPositionFromPoint?.(event.clientX, event.clientY)
+  const caret = position && position.offsetNode.nodeType === Node.TEXT_NODE && text?.contains(position.offsetNode)
+    ? position.offset : 'end'
+  start(r, c, undefined, caret)
 }
 function extend(event: MouseEvent, r: number, c: number) {
-  if (event.buttons === 1 && cursor.value && !editing.value) select(r, c, true)
+  if (event.buttons !== 1 || !cursor.value || editing.value) return
+  if (document.activeElement === viewport.value) select(r, c, true)
 }
 
 function loadSource() {
@@ -446,6 +539,7 @@ function loadSource() {
     : undefined
 }
 function resetWindow() {
+  windowVersion++
   branches.clear()
   openTrees.value.clear()
   openDetails.value.clear()
@@ -520,6 +614,7 @@ watch([left, viewWidth, hasSummary, () => layout.value.width], () => {
   if (footer.value) footer.value.scrollLeft = left.value
 }, { flush: 'post' })
 function scroll() {
+  filterColumn.value = undefined
   const el = viewport.value!
   if (left.value !== el.scrollLeft) {
     if (editing.value) blur()
@@ -582,6 +677,8 @@ function measureRows() {
   frame = 0
   const el = viewport.value
   if (!el) return
+  outerWidth.value = el.offsetWidth
+  outerHeight.value = el.offsetHeight
   viewWidth.value = el.clientWidth
   bodyHeight.value = el.clientHeight
   measure(grid.value!)
@@ -601,21 +698,26 @@ function measureRows() {
   if (changed || top.value > range.value.logical || Math.abs(range.value.toPhysical(top.value) - nativeTop.value) > 0.5)
     go(target)
 }
-watch([lines, visible, editing, fixed, estimate], () => {
-  const el = viewport.value
-  if (!observer || !el) return
-  observer.disconnect()
-  observer.observe(el)
-  grid.value!.querySelectorAll<HTMLElement>('[data-line], [data-measure-col]').forEach(node => observer!.observe(node))
+// Keep existing observations alive. Disconnecting the entire window schedules
+// fresh initial size notifications even for rows that never moved or resized.
+let observed = new Set<Element>()
+function observeWindow() {
+  if (!observer || !grid.value) return
+  const next = new Set<Element>(grid.value.querySelectorAll('[data-line], [data-measure-col]'))
+  for (const node of observed) if (!next.has(node)) observer.unobserve(node)
+  for (const node of next) if (!observed.has(node)) observer.observe(node)
+  observed = next
   schedule()
-}, { flush: 'post' })
+}
+watch([lines, visible, editing, fixed, estimate], observeWindow, { flush: 'post' })
 onMounted(() => {
   observer = new ResizeObserver(schedule)
   observer.observe(viewport.value!)
-  schedule()
+  observeWindow()
 })
 onBeforeUnmount(() => {
   observer?.disconnect()
+  observed.clear()
   cancelAnimationFrame(frame)
   blocks.value?.dispose()
 })

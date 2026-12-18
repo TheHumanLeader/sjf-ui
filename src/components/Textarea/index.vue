@@ -4,13 +4,13 @@
       <textarea
         v-bind="attrs"
         class="sjf-native"
-        :style="{ resize: props.resize ?? 'vertical' }"
+        :style="{ resize: form?.cell.value ? 'none' : props.resize ?? 'vertical' }"
         :value="model"
         :rows="props.rows ?? 4"
         :maxlength="props.maxlength"
         :name="props.name"
         :placeholder="props.placeholder"
-        :aria-label="props.label"
+        :aria-label="(attrs['aria-label'] as string | undefined) ?? props.label"
         :aria-invalid="error || undefined"
         :disabled="disabled"
         :required="required"
@@ -27,6 +27,7 @@
 </template>
 <script setup vapor lang="ts">
 import { ref, useAttrs } from 'vue'
+import { useSjfFormContext } from '../Form/context'
 import FieldShell from '../shared/FieldShell.vue'
 import { useSjfControl, useSjfValue } from '../shared/control'
 import type { SjfTextareaProps } from './index'
@@ -37,6 +38,7 @@ const props = withDefaults(defineProps<SjfTextareaProps>(), {
   error: undefined,
 })
 const attrs = useAttrs()
+const form = useSjfFormContext()
 const { size, style, field, disabled, required, error } = useSjfControl(props)
 const focused = ref(false)
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()

@@ -18,7 +18,7 @@ export const componentCatalog: ComponentEntry[] = [
     api: [
       {
         prop: 'variant',
-        type: 'filled / tonal / outlined / text',
+        type: 'filled / tonal / outlined / text / plain',
         description: '视觉层级',
       },
       {
@@ -194,6 +194,40 @@ export const componentCatalog: ComponentEntry[] = [
     ],
   },
   {
+    name: 'Scrollbar',
+    label: '滚动条',
+    group: '通用组件',
+    description: '支持横纵滚动、悬停显示和动态占位。滑块跟随主题，长列表可以只渲染可视区域。',
+    path: '/components/scrollbar',
+    code: `const tableDiv = useTemplateRef<HTMLDivElement>('tableDiv')
+const toBottom = () => tableDiv.value?.$sjf?.scrollbar?.scrollToBottom()
+
+<div ref="tableDiv" v-sjf-scrollbar style="height: 260px"
+  thickness="8" visibility="hover" reserve>
+  <div v-for="row in rows" :key="row.id">{{ row.name }}</div>
+</div>
+
+// 如需提前订阅事件，可传入自己创建的实例
+const TableScrollbar = new SJFScrollbar({ thickness: 8 })
+const off = TableScrollbar.onReachBottom(loadMore)
+
+<div v-sjf-scrollbar="TableScrollbar" style="height: 260px">…</div>`,
+    api: [
+      { prop: 'v-sjf-scrollbar', type: '指令', description: '直接绑定当前元素。可传入实例或配置对象。用 CSS 设置宿主高度，使用 aria-label 标注滚动区域。' },
+      { prop: 'target', type: 'HTMLElement', description: '组件模式默认绑定父元素，也可以显式指定目标。每个实例同时只绑定一个元素。' },
+      { prop: 'axis', type: 'both | x | y', description: '默认 both，支持横向、纵向或双向滚动。' },
+      { prop: 'visibility', type: 'auto | hover | always | hidden', description: '默认 hover，溢出后在悬停、键盘聚焦或触摸时显示。auto 在溢出时持续显示。hidden 隐藏轨道，仍可滚动。' },
+      { prop: 'reserve', type: 'boolean', description: '默认开启，显示时按轨道宽度平滑预留空间，含两侧各 2px 留白。' },
+      { prop: 'thickness / radius / min-thumb-size', type: 'number', description: '滑块粗细、圆角和最小长度，单位 px。默认分别为 10px、3px 和 20px。' },
+      { prop: 'color / hover-color / track-color', type: 'CSS 颜色', description: '滑块、悬停或拖动中的滑块、轨道。接受主题变量，默认跟随主题。' },
+      { prop: 'virtual', type: 'SjfScrollbarVirtual', description: '纵向固定行高列表。传入 count、itemHeight 和可选的 overscan，默认上下各缓冲 3 行。搭配 useVirtualScroll(instance) 获取 indices、range 和布局样式。' },
+      { prop: 'animation', type: 'boolean', description: '默认跟随全局动效设置。传入 false 关闭显隐和占位过渡。' },
+      { prop: 'onScroll / onReachTop / onReachBottom', type: '订阅', description: '回调接收逻辑位置 { top, left }，返回取消订阅函数。宿主也支持原生 @scroll 和自定义 @reach-top、@reach-bottom。' },
+      { prop: 'scrollBy / scrollToTop / scrollToBottom', type: '方法', description: '按 { top, left } 相对滚动，或直接到达顶部、底部。' },
+      { prop: 'scrollTo / scrollToIndex', type: '方法', description: '传入 { top, left } 或从 0 开始的行索引。refresh() 重新测量，viewport 访问原生视口。' },
+    ],
+  },
+  {
     name: 'Splitter',
     label: '分栏',
     group: '通用组件',
@@ -222,6 +256,8 @@ export const componentCatalog: ComponentEntry[] = [
     code: '<SJFForm :columns="2"><SJFInput label="姓名" /></SJFForm>',
     path: '/components/form',
     api: [
+      { prop: 'native', type: 'boolean', description: '渲染可直接监听 submit 的表单，适合查询和跳转工具栏。' },
+      { prop: 'cell', type: 'boolean', description: '由 Table 编辑器自动开启，表单控件贴合单元格并继承尺寸与列对齐。' },
       {
         prop: 'columns',
         type: 'number',
@@ -237,6 +273,7 @@ export const componentCatalog: ComponentEntry[] = [
     code: '<SJFLabel label="名称">内容</SJFLabel>',
     path: '/components/label',
     api: [
+      { prop: 'labelOption.bare', type: 'boolean', description: '直接显示控件，适合嵌入已有标签和边框的容器。' },
       {
         prop: 'mode',
         type: 'string',
@@ -292,6 +329,8 @@ export const componentCatalog: ComponentEntry[] = [
     code: '<SJFInputNumber v-model="count" label="数量" :min="0" :max="100" :step="0.1" />',
     path: '/components/input-number',
     api: [
+      { prop: 'draft', type: '(text: string) => void', description: '输入时通知当前草稿，用于 Tab 键提交。' },
+      { prop: 'controls / allowEmpty', type: 'boolean', description: '是否显示步进按钮、允许清空。单元格默认隐藏步进按钮。' },
       {
         prop: 'modelValue',
         type: 'number / null',
@@ -707,9 +746,11 @@ export const componentCatalog: ComponentEntry[] = [
 </SJFTable>`,
     path: '/components/table',
     api: [
+      { prop: 'columns[].editor', type: 'auto / text / number / checkbox', description: '默认按值推断。空值或带 parse 的列默认使用文本框。可指定编辑器处理空值。' },
+      { prop: '#edit-字段名', type: 'slot', description: '插槽接收 row、column、value、update、commit、cancel。用 update 更新字符串草稿，commit 提交，cancel 取消。' },
       { prop: 'rows / datasource', type: 'SjfTableRow[] / SjfTableSource', description: '本地数组或分块数据源。getRows 的 start 从 0 开始，end 不含。未知总数以不足一块表示结束。' },
       { prop: 'rowKey', type: 'string', description: '默认 id。编辑和树形数据需要全局唯一、稳定的行键。' },
-      { prop: 'columns', type: 'SjfTableColumn[]', description: '用 title 和 children 嵌套表头组。叶列使用唯一 field，支持 title、width、minWidth、maxWidth、pinned、align、wrap、editable、parse、summary。' },
+      { prop: 'columns', type: 'SjfTableColumn[]', description: '用 title 和 children 嵌套表头组。叶列使用唯一 field，支持 title、width、minWidth、maxWidth、pinned、align、wrap、editable、editor、parse、summary。' },
       { prop: 'reorderable / column-order-change', type: 'boolean / string[]', description: '默认允许在同一固定区拖动列或整组。事件返回完整字段顺序，包含隐藏列。' },
       { prop: '列 summary', type: 'sum | avg | min | max | count', description: '底部显示汇总行。本地统计所有根行，分块数据只统计已加载的可见行。用 #summary-字段名 自定义显示，插槽接收 value、column。' },
       { prop: 'summary-row', type: 'SjfTableRow', description: '按字段传入整行汇总结果，优先于自动计算。适合后端全量统计。' },
@@ -728,7 +769,7 @@ export const componentCatalog: ComponentEntry[] = [
       { prop: 'blockSize / cacheBlocks', type: 'number', description: '默认每块 100 行，保留 12 块，始终保留当前窗口。' },
       { prop: 'editable / change', type: 'boolean / SjfTableChange[]', description: '开启编辑，列设置可覆盖。改动暂存在表格内，业务端监听 change 批量保存。' },
       { prop: 'treeField / #expand', type: 'string / slot', description: '子节点数组字段与详情行插槽，可以同时使用。' },
-      { prop: '#cell-字段名', type: '{ row, value, column, index }', description: '自定义单元格。value 包含本地编辑，row 为原数据，index 为根行索引。' },
+      { prop: '#cell-字段名', type: '{ row, value, column, index }', description: '直接放入的表单控件自动铺满。value 包含本地编辑，row 为原数据，index 为根行索引。' },
       { prop: 'scrollToRow / resetWidths / resetColumns / refresh', type: '实例方法', description: '跳到从 0 开始的可见行索引、重置列宽、恢复默认列布局、重新加载并清空本地编辑与展开状态。' },
     ],
   },
@@ -890,6 +931,7 @@ export const componentCatalog: ComponentEntry[] = [
     code: '<SJFPopover title="项目设置" label="打开设置">浮层内容</SJFPopover>',
     path: '/components/popover',
     api: [
+      { prop: 'anchor', type: 'HTMLElement', description: '复用外部锚点，配合 manual 触发模式和 v-model 控制显示。' },
       {
         prop: 'modelValue',
         type: 'boolean',
@@ -1005,6 +1047,7 @@ export const componentCatalog: ComponentEntry[] = [
     code: '<SJFDrawer v-model="open" title="项目详情" side="right">详情内容</SJFDrawer>',
     path: '/components/drawer',
     api: [
+      { prop: 'contained', type: 'boolean', description: '在最近的定位容器内显示抽屉和遮罩，可通过 actions 插槽添加标题栏操作。' },
       {
         prop: 'modelValue',
         type: 'boolean',

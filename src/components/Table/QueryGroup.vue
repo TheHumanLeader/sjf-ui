@@ -2,9 +2,9 @@
   <section class="query-group" :class="{ nested: props.depth, headers: props.header }">
     <div class="heading">
       <strong>{{ props.header ? '表头筛选' : props.depth ? '条件分组' : '查询条件' }}</strong>
-      <button v-if="props.depth" type="button" class="remove" aria-label="删除分组" @click="emit('remove')">
+      <SJFButton variant="plain" v-if="props.depth" type="button" class="remove" aria-label="删除分组" @click="emit('remove')">
         <SJFIcon name="close" size="sm" />
-      </button>
+      </SJFButton>
     </div>
     <div v-for="(item, i) in props.group.items" :key="i" class="entry" :class="{ aligned: props.hasPrevious || props.group.items.length > 1 }">
       <div v-if="i > 0 || props.hasPrevious" class="join">
@@ -18,28 +18,30 @@
           :options="fields" searchable placeholder="搜索列名" @change="changeField(item, $event)" />
         <SJFSelect v-model="item.operator" aria-label="查询运算符" :options="supported(item.field)" size="nm" />
         <div class="values">
-          <input v-model="item.value" aria-label="查询值" :placeholder="valuePlaceholder(item.operator, '输入值')" />
+          <SJFInput size="nm" v-model="item.value" aria-label="查询值" :placeholder="valuePlaceholder(item.operator, '输入值')" />
           <template v-if="item.operator === 'between'">
             <span>至</span>
-            <input v-model="item.upper" aria-label="查询上限" placeholder="上限" />
+            <SJFInput size="nm" v-model="item.upper" aria-label="查询上限" placeholder="上限" />
           </template>
         </div>
-        <button type="button" class="remove" :aria-label="props.header ? '删除表头筛选' : '删除查询'" @click="remove(i)">
+        <SJFButton variant="plain" type="button" class="remove" :aria-label="props.header ? '删除表头筛选' : '删除查询'" @click="remove(i)">
           <SJFIcon name="close" size="sm" />
-        </button>
+        </SJFButton>
       </div>
     </div>
     <div v-if="!props.header" class="add">
-      <button type="button" class="add-query" :disabled="!props.columns.length" @click="add(false)">
+      <SJFButton variant="plain" type="button" class="add-query" :disabled="!props.columns.length" @click="add(false)">
         <SJFIcon name="add" size="sm" />添加查询
-      </button>
-      <button type="button" :disabled="!props.columns.length || props.depth >= 31" @click="add(true)">
+      </SJFButton>
+      <SJFButton variant="plain" type="button" :disabled="!props.columns.length || props.depth >= 31" @click="add(true)">
         <SJFIcon name="account_tree" size="sm" />添加分组
-      </button>
+      </SJFButton>
     </div>
   </section>
 </template>
 <script setup vapor lang="ts">
+import SJFInput from '../Input/index.vue'
+import SJFButton from '../Button/index.vue'
 import { computed } from 'vue'
 import SJFSelect from '../Select/index.vue'
 import SJFIcon from '../Icon/index.vue'
@@ -95,11 +97,7 @@ strong { font-weight: 600; margin-right: auto; }
 .rule { display: grid; align-items: center; grid-template-columns: 1.15fr 1fr 1.3fr 24px; gap: 6px; }
 .rule > *, .field { min-width: 0; }
 .field { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-input {
-  min-width: 0; height: 32px; padding: 5px 6px; color: inherit; border: 1px solid var(--line); border-radius: 5px;
-  font: inherit; background: var(--paper); appearance: auto; user-select: text;
-}
-input { flex: 1; }
+.values > *:not(span) { flex: 1; min-width: 0; }
 .remove { grid-row: 1; grid-column: -2; justify-content: center; width: 24px; height: 26px; border-radius: 4px; }
 .remove:hover { color: var(--md-sys-color-error); background: var(--md-sys-color-error-container); }
 .add button { padding: 7px 10px; border-radius: 5px; color: var(--accent); }

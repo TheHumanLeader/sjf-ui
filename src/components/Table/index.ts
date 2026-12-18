@@ -22,6 +22,7 @@ export interface SjfTableLeaf {
   align?: 'left' | 'right' | 'center'
   /** Keep this column mounted for visible rows even when horizontally out of view. */
   wrap?: boolean
+  editor?: 'auto' | 'text' | 'number' | 'checkbox'
   editable?: boolean
   filterable?: boolean
   supports?: readonly SjfQueryOperator[]

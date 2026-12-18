@@ -6,14 +6,14 @@
 
       <div class="overlay-scroll-box">
         <div class="overlay-scroll-spacer">向下滚动</div>
-        <button
+        <SJFButton variant="plain"
           v-sjf-overlay-anchor="anchorBinding"
           class="secondary-action overlay-anchor-button"
           type="button"
           @click="toggleAnchorPanel"
         >
           {{ anchorOpen ? '关闭锚点面板' : '打开锚点面板' }}
-        </button>
+        </SJFButton>
         <div class="overlay-scroll-spacer overlay-scroll-spacer--bottom">继续滚动测试 flip</div>
       </div>
     </article>
@@ -28,6 +28,7 @@
       </div>
     </article>
 
+    <!-- 这里直接验证 Overlay 指令对实际面板的定位。用滚动锚点和边缘右键检查跟随、翻转。 -->
     <Teleport v-if="overlayMount" :to="overlayMount">
       <div
         v-if="anchorOpen"
@@ -44,17 +45,20 @@
         v-if="contextOpen"
         ref="contextPanelRef"
         class="sjf-overlay-demo-panel sjf-overlay-demo-panel--menu"
-        role="menu"
       >
-        <button type="button" @click="contextOpen = false">打开</button>
-        <button type="button" @click="contextOpen = false">复制</button>
-        <button type="button" @click="contextOpen = false">关闭</button>
+        <SJFList type="menu" aria-label="右键操作">
+          <SJFItem v-for="action in ['打开', '复制', '关闭']" :key="action" :value="action"
+            :title="action" @click="contextOpen = false" />
+        </SJFList>
       </div>
     </Teleport>
   </div>
 </template>
 
 <script setup vapor lang="ts">
+import SJFList from '@/components/List/index.vue'
+import SJFItem from '@/components/Item/index.vue'
+import SJFButton from '@/components/Button/index.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import SJFUI from '@/sjfui'
 import {
@@ -242,19 +246,4 @@ function updateContextPosition(): void {
   padding: 6px;
 }
 
-.sjf-overlay-demo-panel--menu button {
-  width: 100%;
-  border: 0;
-  border-radius: var(--sjf-rd-sm);
-  padding: 8px 10px;
-  background: transparent;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.sjf-overlay-demo-panel--menu button:hover,
-.sjf-overlay-demo-panel--menu button:focus-visible {
-  background: var(--md-sys-color-surface-container-high);
-}
 </style>

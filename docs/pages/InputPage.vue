@@ -216,7 +216,7 @@
       </div>
 
       <div class="hero-actions input-mode-actions">
-        <button
+        <SJFButton variant="plain"
           v-for="item in modes"
           :key="item"
           class="secondary-action input-mode-button"
@@ -225,7 +225,7 @@
           @click="mode = item"
         >
           {{ item }}
-        </button>
+        </SJFButton>
       </div>
 
       <article class="demo-card">
@@ -297,6 +297,7 @@
 </template>
 
 <script setup vapor lang="ts">
+import SJFButton from '@/components/Button/index.vue'
 import { reactive, ref } from 'vue'
 import SjfForm from '@/components/Form/index.vue'
 import SjfInput from '@/components/Input/index.vue'

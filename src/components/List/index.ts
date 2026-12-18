@@ -23,6 +23,8 @@ export interface SjfListProps {
   activeColor?: string
   height?: string | number
   horizontal?: boolean
+  /** Appearance of the shared selection indicator in horizontal single-select lists. */
+  indicator?: 'fill' | 'segmented' | 'underline'
   multiple?: boolean
   size?: SjfSize
   type?: SjfListType

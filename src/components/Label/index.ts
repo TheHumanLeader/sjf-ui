@@ -21,6 +21,8 @@ export type SjfHorizontalAlign = 'left' | 'center' | 'right'
  * colSpan / rowSpan describe the Label cell itself when the mode participates in Form Grid.
  */
 export interface SjfLabelOption {
+  /** Render only the control when a parent supplies the field frame. */
+  bare?: boolean
   mode?: SjfLabelMode
   size?: SjfSize
   required?: boolean

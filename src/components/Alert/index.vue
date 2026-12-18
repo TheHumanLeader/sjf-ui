@@ -11,7 +11,7 @@
       <strong v-if="props.title">{{ props.title }}</strong>
       <div><slot /></div>
     </div>
-    <button
+    <SJFButton variant="plain"
       v-if="props.closable"
       type="button"
       aria-label="关闭提示"
@@ -23,10 +23,11 @@
       "
     >
       <SJFIcon name="close" :size="size" />
-    </button>
+    </SJFButton>
   </div>
 </template>
 <script setup vapor lang="ts">
+import SJFButton from '../Button/index.vue'
 import { useSjfControl } from '../shared/control'
 import { computed, ref } from 'vue'
 import SJFIcon from '../Icon/index.vue'

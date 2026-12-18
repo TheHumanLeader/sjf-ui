@@ -1,4 +1,5 @@
-import type { App, Plugin } from 'vue'
+import { getSjfScrollbarDefaults, setSjfScrollbarDefaults } from './components/Scrollbar'
+import type { App, FunctionDirective, Plugin } from 'vue'
 import { setSjfMotion, type SjfMotionPreference } from './core/motion'
 import { sjfComponents } from './components/registry'
 import { configureSjfUI, setSjfDefaultSize, type SjfUIConfig } from './core/config'
@@ -13,6 +14,7 @@ import {
   type SjfOverlayDefaults,
   type SjfOverlayMountResolver,
 } from './core/overlay'
+import { vSjfScrollbar } from './directives/scrollbar'
 import { vSjfOverlayAnchor } from './directives/overlayAnchor'
 
 export type SjfUIApi = Plugin<[SjfUIConfig?]> & {
@@ -21,6 +23,8 @@ export type SjfUIApi = Plugin<[SjfUIConfig?]> & {
   registerSize: (name: SjfSize, options: RegisterSizeOptions) => void
   setTheme: (theme: SjfThemeName) => void
   setMotion: (preference: SjfMotionPreference) => void
+  setScrollbar: typeof setSjfScrollbarDefaults
+  getScrollbar: typeof getSjfScrollbarDefaults
   setOverlayMount: (resolver: SjfOverlayMountResolver) => void
   setOverlay: (options: Partial<SjfOverlayDefaults>) => void
   getOverlayMount: () => HTMLElement | null
@@ -32,6 +36,8 @@ export const SJFUI: SjfUIApi = {
   install(app: App, config?: SjfUIConfig) {
     for (const [name, component] of Object.entries(sjfComponents)) app.component(name, component)
     app.directive('sjf-overlay-anchor', vSjfOverlayAnchor)
+    // Vapor supplies the binding as a getter, while App uses the VDOM directive type.
+    app.directive('sjf-scrollbar', vSjfScrollbar as unknown as FunctionDirective)
     if (config) configureSjfUI(config)
   },
 
@@ -40,6 +46,8 @@ export const SJFUI: SjfUIApi = {
   registerSize: registerSjfSize,
   setTheme: setSjfTheme,
   setMotion: setSjfMotion,
+  setScrollbar: setSjfScrollbarDefaults,
+  getScrollbar: getSjfScrollbarDefaults,
   setOverlayMount: setSjfOverlayMount,
   setOverlay: setSjfOverlayDefaults,
   getOverlayMount: resolveSjfOverlayMount,

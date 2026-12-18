@@ -4,15 +4,15 @@
     :style="style"
     :aria-label="props.label ?? '分页'"
   >
-    <button
+    <SJFButton variant="plain"
       type="button"
       aria-label="上一页"
       :disabled="disabled || page <= 1"
       @click="go(page - 1)"
     >
-      <SJFIcon name="chevron_left" :size="size" /></button
+      <SJFIcon name="chevron_left" :size="size" /></SJFButton
     ><template v-for="item in items" :key="item"
-      ><button
+      ><SJFButton variant="plain"
         v-if="typeof item === 'number'"
         type="button"
         :aria-label="'第 ' + item + ' 页'"
@@ -20,19 +20,20 @@
         :disabled="disabled"
         @click="go(item)"
       >
-        {{ item }}</button
+        {{ item }}</SJFButton
       ><span v-else aria-hidden="true">…</span></template
-    ><button
+    ><SJFButton variant="plain"
       type="button"
       aria-label="下一页"
       :disabled="disabled || page >= count"
       @click="go(page + 1)"
     >
-      <SJFIcon name="chevron_right" :size="size" /></button
+      <SJFIcon name="chevron_right" :size="size" /></SJFButton
     ><span class="sjf-muted">{{ Math.max(0, props.total) }} 条</span>
   </nav>
 </template>
 <script setup vapor lang="ts">
+import SJFButton from '../Button/index.vue'
 import { useSjfControl, useSjfValue } from '../shared/control'
 import type { SjfPaginationProps } from './index'
 import { computed } from 'vue'

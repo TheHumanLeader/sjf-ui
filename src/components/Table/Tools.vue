@@ -1,84 +1,101 @@
 <template>
-  <div class="rail" :class="{ left: props.settings.sidebarSide === 'left' }" role="tablist" aria-orientation="vertical" aria-label="表格工具">
-    <button ref="listTab" type="button" role="tab" :aria-selected="!open" :title="props.name || '清单'"
+  <div class="rail" ref="rail" :class="{ left: props.settings.sidebarSide === 'left' }">
+    <SJFList type="tabs" aria-label="表格工具" :model-value="!open ? 0 : queryMode ? 1 : 2">
+    <SJFItem :value="0" :title="props.name || '清单'"
       @click="close" @keydown="navigate">
       <SJFIcon name="list_alt" size="sm" /><span>{{ props.name || '清单' }}</span>
-    </button>
-    <button type="button" ref="queryTab" role="tab" :aria-selected="open && queryMode" :disabled="!props.queryable"
+    </SJFItem>
+    <SJFItem :value="1" :disabled="!props.queryable"
       :title="props.queryable ? '高级查询' : '当前数据源未提供查询能力'" :aria-controls="id"
       @click="open && queryMode ? close() : show(true)" @keydown="navigate">
       <SJFIcon name="manage_search" size="sm" /><span>高级查询</span>
-    </button>
-    <button ref="configTab" type="button" role="tab" :aria-selected="open && !queryMode" :aria-expanded="open && !queryMode"
+    </SJFItem>
+    <SJFItem :value="2" :aria-expanded="open && !queryMode"
       :aria-controls="id" @click="open && !queryMode ? close() : show(false)" @keydown="navigate">
       <SJFIcon name="tune" size="sm" /><span>配置</span>
-    </button>
+    </SJFItem>
+    </SJFList>
   </div>
-  <div v-if="open" class="sheet" :class="{ left: props.settings.sidebarSide === 'left' }" @click.self="close" @keydown.esc.stop="close">
-    <aside :id="id" :aria-label="queryMode ? '高级查询' : '表格配置'">
-      <header>
-        <strong>{{ queryMode ? '高级查询' : '表格配置' }}</strong>
-        <button type="button" class="reset" v-if="!queryMode" @click="emit('reset')">恢复默认</button>
-        <button type="button" :aria-label="queryMode ? '关闭高级查询' : '关闭配置'" @click="close"><SJFIcon name="close" size="sm" /></button>
-      </header>
+  <div v-if="open" class="sheet" :class="{ left: props.settings.sidebarSide === 'left' }">
+    <SJFDrawer :id="id" contained :width="436" :side="props.settings.sidebarSide" :model-value="open"
+      :title="queryMode ? '高级查询' : '表格配置'" @cancel="close">
+      <template #actions><SJFButton variant="text" size="sm" v-if="!queryMode" @click="emit('reset')">恢复默认</SJFButton></template>
       <QueryEditor v-if="queryMode" :columns="props.queryColumns" :condition="props.condition" :filters="props.filters" @apply="applyQuery" />
       <template v-else>
-      <div class="sections">
-        <button type="button" :aria-pressed="!columns" @click="columns = false">表格</button>
-        <button type="button" :aria-pressed="columns" @click="columns = true">列与分组 · {{ props.shown }}/{{ props.total }}</button>
-      </div>
+      <SJFList class="sections" horizontal type="tabs" indicator="underline" aria-label="配置分类"
+        :model-value="columns" @update:model-value="columns = Boolean($event)">
+        <SJFItem :value="false" title="表格" />
+        <SJFItem :value="true" :title="'列与分组 · ' + props.shown + '/' + props.total" />
+      </SJFList>
       <ColumnEditor v-if="columns" :items="props.items" :shown="props.shown" :reorderable="props.reorderable"
         @change="emit('column', $event)" />
       <div v-else class="general">
         <h4>布局</h4>
         <div class="setting"><span>侧边栏位置</span>
-          <div class="segments">
-            <button type="button" :aria-pressed="props.settings.sidebarSide === 'left'" @click="emit('configure', { sidebarSide: 'left' })">左侧</button>
-            <button type="button" :aria-pressed="props.settings.sidebarSide === 'right'" @click="emit('configure', { sidebarSide: 'right' })">右侧</button>
-          </div>
+          <SJFList horizontal indicator="segmented" size="sm" aria-label="侧边栏位置"
+            :model-value="props.settings.sidebarSide" @update:model-value="emit('configure', { sidebarSide: $event === 'left' ? 'left' : 'right' })">
+            <SJFItem value="left" title="左侧" />
+            <SJFItem value="right" title="右侧" />
+          </SJFList>
         </div>
         <div class="setting"><span>行高</span>
-          <div class="segments">
-            <button type="button" :aria-pressed="!props.settings.fixed" @click="emit('configure', { fixed: false })">自适应</button>
-            <button type="button" :aria-pressed="props.settings.fixed" @click="emit('configure', { fixed: true })">固定</button>
-          </div>
+          <SJFList horizontal indicator="segmented" size="sm" aria-label="行高"
+            :model-value="props.settings.fixed" @update:model-value="emit('configure', { fixed: Boolean($event) })">
+            <SJFItem :value="false" title="自适应" />
+            <SJFItem :value="true" title="固定" />
+          </SJFList>
         </div>
-        <label v-if="props.settings.fixed" class="setting">固定行高 (px)
-          <input type="number" min="20" max="600" :value="props.settings.rowHeight" @change="number('rowHeight', $event)" />
-        </label>
-        <label class="setting">斑马纹<input type="checkbox" :checked="props.settings.striped"
-          @change="emit('configure', { striped: !props.settings.striped })" /></label>
-        <label v-if="props.hasTotals" class="setting">底部汇总<input type="checkbox" :checked="props.settings.summary"
-          @change="emit('configure', { summary: !props.settings.summary })" /></label>
+        <div v-if="props.settings.fixed" class="setting"><span>固定行高 (px)</span>
+          <SJFInputNumber size="sm" aria-label="固定行高 (px)" :min="20" :max="600" :allow-empty="false"
+            :model-value="props.settings.rowHeight" @change="number('rowHeight', $event, 20, 600)" />
+        </div>
+        <div class="setting"><span>斑马纹</span>
+          <SJFSwitch :label-option="{ bare: true }" on-text="" off-text="" aria-label="斑马纹" :model-value="props.settings.striped" @change="emit('configure', { striped: $event })" />
+        </div>
+        <div v-if="props.hasTotals" class="setting"><span>底部汇总</span>
+          <SJFSwitch :label-option="{ bare: true }" on-text="" off-text="" aria-label="底部汇总" :model-value="props.settings.summary" @change="emit('configure', { summary: $event })" />
+        </div>
         <h4>分页与加载</h4>
         <div class="setting">浏览方式
-          <div class="segments">
-            <button type="button" :aria-pressed="!props.settings.pagination" @click="emit('configure', { pagination: false })">连续滚动</button>
-            <button type="button" :aria-pressed="props.settings.pagination" @click="emit('configure', { pagination: true })">分页</button>
-          </div>
+          <SJFList horizontal indicator="segmented" size="sm" aria-label="浏览方式"
+            :model-value="props.settings.pagination" @update:model-value="emit('configure', { pagination: Boolean($event) })">
+            <SJFItem :value="false" title="连续滚动" />
+            <SJFItem :value="true" title="分页" />
+          </SJFList>
         </div>
-        <label v-if="props.settings.pagination" class="setting">每页行数
-          <input type="number" min="1" max="10000" :value="props.settings.pageSize" @change="number('pageSize', $event)" />
-        </label>
-        <label v-else-if="props.remote" class="setting">每次加载行数
-          <input type="number" min="1" max="10000" :value="props.settings.blockSize" @change="number('blockSize', $event)" />
-        </label>
-        <label v-if="props.remote" class="setting">缓存块数
-          <input type="number" min="1" max="200" :value="props.settings.cacheBlocks" @change="number('cacheBlocks', $event)" />
-        </label>
+        <div v-if="props.settings.pagination" class="setting"><span>每页行数</span>
+          <SJFInputNumber size="sm" aria-label="每页行数" :min="1" :max="10000" :allow-empty="false"
+            :model-value="props.settings.pageSize" @change="number('pageSize', $event, 1, 10000)" />
+        </div>
+        <div v-else-if="props.remote" class="setting"><span>每次加载行数</span>
+          <SJFInputNumber size="sm" aria-label="每次加载行数" :min="1" :max="10000" :allow-empty="false"
+            :model-value="props.settings.blockSize" @change="number('blockSize', $event, 1, 10000)" />
+        </div>
+        <div v-if="props.remote" class="setting"><span>缓存块数</span>
+          <SJFInputNumber size="sm" aria-label="缓存块数" :min="1" :max="200" :allow-empty="false"
+            :model-value="props.settings.cacheBlocks" @change="number('cacheBlocks', $event, 1, 200)" />
+        </div>
         <h4>虚拟渲染 <span>{{ props.rendered }} 行 × {{ props.renderedColumns }} 列</span></h4>
-        <label class="setting">上下各预渲染行数
-          <input type="number" min="0" max="100" :value="props.settings.overscanRows" @change="number('overscanRows', $event)" />
-        </label>
-        <label class="setting">左右各预渲染列数
-          <input type="number" min="0" max="30" :value="props.settings.overscanColumns" @change="number('overscanColumns', $event)" />
-        </label>
+        <div class="setting"><span>上下各预渲染行数</span>
+          <SJFInputNumber size="sm" aria-label="上下各预渲染行数" :min="0" :max="100" :allow-empty="false"
+            :model-value="props.settings.overscanRows" @change="number('overscanRows', $event, 0, 100)" />
+        </div>
+        <div class="setting"><span>左右各预渲染列数</span>
+          <SJFInputNumber size="sm" aria-label="左右各预渲染列数" :min="0" :max="30" :allow-empty="false"
+            :model-value="props.settings.overscanColumns" @change="number('overscanColumns', $event, 0, 30)" />
+        </div>
       </div>
       </template>
-    </aside>
+    </SJFDrawer>
   </div>
 </template>
 <script setup vapor lang="ts">
+import SJFItem from '../Item/index.vue'
+import SJFList from '../List/index.vue'
+import SJFDrawer from '../Drawer/index.vue'
+import SJFSwitch from '../Switch/index.vue'
+import SJFInputNumber from '../InputNumber/index.vue'
+import SJFButton from '../Button/index.vue'
 import { nextTick, ref, useId } from 'vue'
 import SJFIcon from '../Icon/index.vue'
 import QueryEditor from './QueryEditor.vue'
@@ -109,19 +126,16 @@ const emit = defineEmits<{
   configure: [patch: Partial<TableSettings>]
   reset: []
 }>()
-function number(key: 'rowHeight' | 'pageSize' | 'overscanRows' | 'overscanColumns' | 'blockSize' | 'cacheBlocks', event: Event) {
-  const input = event.target as HTMLInputElement
-  const value = bounded(input.valueAsNumber, props.settings[key], Number(input.min), Number(input.max))
-  input.value = String(value)
-  emit('configure', { [key]: value })
+function number(key: 'rowHeight' | 'pageSize' | 'overscanRows' | 'overscanColumns' | 'blockSize' | 'cacheBlocks', raw: number | null, min: number, max: number) {
+  const value = bounded(raw ?? props.settings[key], props.settings[key], min, max)
+  if (value !== props.settings[key]) emit('configure', { [key]: value })
 }
 const id = 'sjf-table-settings-' + useId()
 const open = ref(false)
 const columns = ref(false)
-const listTab = ref<HTMLButtonElement | null>(null)
-const configTab = ref<HTMLButtonElement | null>(null)
+const rail = ref<HTMLElement | null>(null)
+const tab = (i: number) => rail.value?.querySelectorAll<HTMLButtonElement>('[role=tab]')[i]
 const queryMode = ref(false)
-const queryTab = ref<HTMLButtonElement | null>(null)
 function applyQuery(text: string, filters: SjfTableFilter[]) {
   emit('query', text, filters)
   close()
@@ -129,24 +143,24 @@ function applyQuery(text: string, filters: SjfTableFilter[]) {
 function show(query: boolean) {
   queryMode.value = query
   open.value = true
-  void nextTick(() => document.getElementById(id)?.querySelector<HTMLElement>(query ? '.add-query' : '.sections [aria-pressed="true"]')?.focus({ preventScroll: true }))
+  void nextTick(() => document.getElementById(id)?.querySelector<HTMLElement>(query ? '.add-query' : '.sections [aria-selected="true"]')?.focus({ preventScroll: true }))
 }
 function close() {
   open.value = false
-  if (document.activeElement !== listTab.value) (queryMode.value ? queryTab : configTab).value?.focus({ preventScroll: true })
+  if (document.activeElement !== tab(0)) tab(queryMode.value ? 1 : 2)?.focus({ preventScroll: true })
 }
 function navigate(event: KeyboardEvent) {
   if (event.key === 'Escape') return close()
   if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
   event.preventDefault()
-  const tabs = [listTab.value, queryTab.value, configTab.value].filter(tab => tab && !tab.disabled)
+  const tabs = [tab(0), tab(1), tab(2)].filter(tab => tab && !tab.disabled)
   const i = tabs.indexOf(event.currentTarget as HTMLButtonElement)
   const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 :
     (i + (event.key === 'ArrowDown' ? 1 : -1) + tabs.length) % tabs.length
-  if (next) show(tabs[next] === queryTab.value)
+  if (next) show(tabs[next] === tab(1))
   else {
     close()
-    listTab.value?.focus({ preventScroll: true })
+    tab(0)?.focus({ preventScroll: true })
   }
 }
 </script>
@@ -161,6 +175,7 @@ function navigate(event: KeyboardEvent) {
   background: var(--md-sys-color-surface-container-low);
   color: var(--md-sys-color-on-surface-variant);
 }
+.rail :deep(.sjf-item__content) { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .rail button {
   width: 100%;
   padding: 11px 0;
@@ -172,7 +187,7 @@ function navigate(event: KeyboardEvent) {
   letter-spacing: 1px;
   border-bottom: 1px solid var(--line);
 }
-.rail span { writing-mode: vertical-rl; max-height: 10em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rail button span { writing-mode: vertical-rl; max-height: 10em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rail button[aria-selected="true"] {
   color: var(--accent);
   background: var(--paper);
@@ -189,44 +204,13 @@ function navigate(event: KeyboardEvent) {
   inset: 0;
   z-index: 5;
   overflow: hidden;
-  background: color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent);
-}
-aside {
-  margin-left: auto;
-  height: 100%;
-  width: min(436px, 100%);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  overscroll-behavior: contain;
-  padding: 12px 14px 0;
-  gap: 10px;
-  border-left: 1px solid var(--line);
-  box-shadow: -6px 0 22px rgb(0 0 0 / 8%);
-  background: var(--paper);
-  animation: slide-in var(--sjf-motion-enter) var(--sjf-motion-ease-enter);
 }
 .sheet.left { grid-column: 2 / 3; }
-.left aside { margin: 0; border-left: 0; border-right: 1px solid var(--line); --from: -100%; }
-@keyframes slide-in { from { transform: translateX(var(--from, 100%)); } }
-@media (prefers-reduced-motion: reduce) { aside { animation: none; } }
-header, .setting, h4 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-header { min-height: 24px; }
-strong { font-size: 1.12em; }
-header button { color: var(--accent); display: flex; align-items: center; }
-.reset, header strong + button { margin-left: auto; }
-.sections, .segments { display: flex; }
-.sections { border-bottom: 1px solid var(--line); }
-.sections button { flex: 1; padding: 7px 0; border-bottom: 2px solid transparent; }
-.sections button[aria-pressed="true"] { color: var(--accent); border-color: currentColor; font-weight: 650; }
+.setting, h4 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .general { overflow: auto; scrollbar-width: thin; padding: 0 5px 12px 0; }
 h4 { color: var(--accent); margin: 2px 0 4px; font-weight: 650; }
 h4 span { color: var(--md-sys-color-on-surface-variant); font-weight: 400; }
 .setting + h4 { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 10px; }
 .setting { min-height: 34px; }
-.segments { padding: 2px; border-radius: 6px; background: var(--md-sys-color-surface-container); }
-.segments button { padding: 5px 12px; border-radius: 4px; }
-.segments button[aria-pressed="true"] { background: var(--paper); color: var(--accent); box-shadow: 0 1px 3px rgb(0 0 0 / 10%); }
-input[type="number"] { color: inherit; border-radius: 4px; border: 1px solid var(--line); width: 88px; padding: 5px 7px; text-align: right; }
-input[type="checkbox"] { appearance: auto; accent-color: var(--accent); width: 15px; height: 15px; }
+.setting > :deep(.sjf-label:not(.is-bare)) { width: 114px; }
 </style>

@@ -34,7 +34,7 @@
         @focus="focused = true"
         @blur="focused = false"
       />
-      <button
+      <SJFButton variant="plain"
         v-if="
           props.clearable && selected.length && !disabled && !props.readonly
         "
@@ -49,8 +49,8 @@
         "
       >
         <SJFIcon name="close" size="mn" />
-      </button>
-      <button
+      </SJFButton>
+      <SJFButton variant="plain"
         type="button"
         :aria-label="open ? '收起选项' : '展开选项'"
         :disabled="disabled || props.readonly"
@@ -63,7 +63,7 @@
         "
       >
         <SJFIcon name="expand_more" :size="size" />
-      </button>
+      </SJFButton>
       <input
         v-for="(value, index) in selected"
         :key="index"
@@ -121,6 +121,7 @@
   </FieldShell>
 </template>
 <script setup vapor lang="ts">
+import SJFButton from '../Button/index.vue'
 import { computed, ref, useAttrs, useId, watch, nextTick } from 'vue'
 import FieldShell from '../shared/FieldShell.vue'
 import SJFIcon from '../Icon/index.vue'

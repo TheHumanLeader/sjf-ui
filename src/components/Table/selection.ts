@@ -22,7 +22,7 @@ export function useGridSelection(options: {
 }) {
   const anchor = shallowRef<Point>()
   const cursor = shallowRef<Point>()
-  const editing = shallowRef<Point>()
+  const editing = shallowRef<Point & { entry: GridEntry; kind: 'text' | 'number' | 'checkbox' }>()
   const draft = ref('')
   const message = ref('')
   const edits = new Map<SjfTableKey, Map<string, unknown>>()
@@ -68,16 +68,39 @@ export function useGridSelection(options: {
 
   const writable = (col: SjfTableLeaf) => col.editable ?? options.editable()
 
-  function start(r: number, c: number, initial?: string) {
+  function editor(col: SjfTableLeaf, entry: GridEntry, previous: unknown) {
+    if (col.editor && col.editor !== 'auto') return col.editor
+    if (col.parse) return 'text'
+    // A cleared numeric cell still uses its source type when reopened.
+    const source = previous ?? readField(entry.row, col.field)
+    if (typeof source === 'number') return 'number'
+    return typeof source === 'boolean' ? 'checkbox' : 'text'
+  }
+
+  function start(r: number, c: number, initial?: string, caret?: number | 'end') {
     const entry = options.entry(r), col = options.columns()[c]
     if (!entry || entry.detail || !col || !writable(col)) return
     select(r, c, false, true)
-    draft.value = initial ?? String(value(entry, col.field) ?? '')
-    editing.value = { r, c }
+    const previous = value(entry, col.field)
+    const kind = editor(col, entry, previous)
+    if (kind === 'checkbox') {
+      const checked = /^(true|1)$/i.test(String(previous))
+      draft.value = String(initial === ' ' ? !checked : checked)
+    } else draft.value = initial ?? String(previous ?? '')
+    // A number input cannot be initialized with just a sign or decimal point.
+    // Keep that first keystroke in a text field, still parsing as a number on commit.
+    const partial = kind === 'number' && initial != null && !/^\d$/.test(initial)
+    editing.value = { r, c, entry, kind: partial ? 'text' : kind }
     void nextTick(() => {
-      const input = options.viewport()?.querySelector<HTMLInputElement>('.sjf-table-editor')
+      const input = options.viewport()?.querySelector<HTMLInputElement | HTMLTextAreaElement>('.sjf-table-editor :is(input:not([type=hidden]),textarea):enabled')
       input?.focus({ preventScroll: true })
-      if (initial === undefined) input?.select()
+      if (initial === undefined && input?.type !== 'checkbox') {
+        if (caret === undefined) input?.select()
+        else if (input?.type === 'textarea' || input?.type === 'text') {
+          const offset = caret === 'end' ? input.value.length : caret
+          input.setSelectionRange(offset, offset)
+        }
+      }
     })
   }
 
@@ -102,8 +125,11 @@ export function useGridSelection(options: {
     if (!col || !writable(col) || entry?.detail) return
     if (!entry) throw new Error('请先加载目标行')
     const previous = value(entry, col.field)
+    const kind = editor(col, entry, previous)
+    if (kind === 'checkbox' && !col.parse && !/^(true|false|1|0)$/i.test(input.trim())) throw new Error('请输入 true、false、1 或 0')
     const next = col.parse ? col.parse(input, entry.row)
-      : typeof previous === 'number' && input.trim() ? Number(input) : input
+      : kind === 'checkbox' ? /^(true|1)$/i.test(input.trim())
+      : kind === 'number' ? (input.trim() ? Number(input) : null) : input
     if (typeof next === 'number' && !Number.isFinite(next)) throw new Error('请输入有效数字')
     if (!Object.is(previous, next))
       batch.push({ rowKey: entry.key, field: col.field, previous, value: next })
@@ -112,7 +138,9 @@ export function useGridSelection(options: {
   function finish(cancel = false) {
     const cell = editing.value
     if (!cell) return true
-    if (!cancel) {
+    const current = options.entry(cell.r)
+    // A blur may run before the render watcher when a row is replaced.
+    if (!cancel && current?.row === cell.entry.row && current.key === cell.entry.key && !current.detail) {
       const batch: SjfTableChange[] = []
       try {
         changeAt(cell.r, cell.c, draft.value, batch)
@@ -132,9 +160,10 @@ export function useGridSelection(options: {
   }
 
   function keydown(event: KeyboardEvent) {
-    if (event.isComposing) return
+    if (event.isComposing || event.defaultPrevented) return
     const key = event.key, ctrl = event.ctrlKey || event.metaKey
     if (editing.value) {
+      if (event.shiftKey && key === 'Enter' && event.target instanceof HTMLTextAreaElement) return
       if (!['Enter', 'Escape', 'Tab'].includes(key)) return
       event.preventDefault()
       if (!finish(key === 'Escape')) return
@@ -196,7 +225,7 @@ export function useGridSelection(options: {
 
   function copy(event: ClipboardEvent) {
     const range = selection.value
-    if (!range || editing.value || !event.clipboardData) return
+    if (event.target !== options.viewport() || !range || editing.value || !event.clipboardData) return
     event.preventDefault()
     const columns = options.columns().slice(range.left, range.right + 1)
     const lines = []
@@ -211,7 +240,7 @@ export function useGridSelection(options: {
 
   function paste(event: ClipboardEvent) {
     const origin = selection.value
-    if (!origin || editing.value || !event.clipboardData) return
+    if (event.target !== options.viewport() || !origin || editing.value || !event.clipboardData) return
     event.preventDefault()
     const batch: SjfTableChange[] = []
     const lines = event.clipboardData.getData('text/plain').replace(/\r\n?/g, '\n').replace(/\n$/, '').split('\n')

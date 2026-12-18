@@ -16,6 +16,7 @@
 .sjf-table.rail-left { grid-template-columns: auto minmax(0, 1fr); }
 .rail-left .grid-frame { grid-column: 2; }
 .grid-frame {
+  position: relative;
   --head-h: max(30px, var(--sjf-c-h));
   grid-area: 1 / 1;
   min-width: 0;
@@ -29,8 +30,13 @@
   position: relative;
   overflow: auto;
   overflow-anchor: none;
-  scrollbar-width: thin;
   outline: none;
+}
+.sjf-table-viewport[data-sjf-gutter] {
+  /* Paint the reserved space itself so the track stays visible between hovers. */
+  --table-track: color-mix(in srgb, var(--accent) 9%, var(--paper));
+  border-right-color: var(--table-track);
+  border-bottom-color: var(--table-track);
 }
 .sjf-table-viewport:focus-visible {
   box-shadow: inset 0 0 0 1px var(--accent);
@@ -89,16 +95,7 @@
   .filter-trigger { opacity: 1; pointer-events: auto; }
   .grid-head .grid-cell:has(.filter-trigger) .cell-text { margin-right: 16px; }
 }
-.filter-layer { position: absolute; inset: 0; z-index: 6; }
-.filter-box {
-  position: absolute; display: grid; gap: 8px; width: min(228px, 100%); padding: 12px;
-  background: var(--paper); border: 1px solid var(--line); border-radius: 6px;
-  box-shadow: 0 5px 22px rgb(0 0 0 / 14%);
-}
-.filter-box > input {
-  appearance: auto; color: inherit; background: var(--paper); min-width: 0;
-  padding: 6px; border: 1px solid var(--line); border-radius: 4px;
-}
+.filter-box { --accent: var(--md-sys-color-primary); --paper: var(--md-sys-color-surface-container-lowest); display: grid; gap: 8px; width: min(212px, 75vw); padding: 4px; }
 .filter-box > div:last-child, .filter-tags { display: flex; gap: 6px; }
 .filter-box > div > button, .filter-tags button { color: var(--accent); padding: 5px 8px; border-radius: 4px; }
 .filter-box > div > button:first-child { margin-right: auto; }
@@ -139,7 +136,8 @@
   align-items: center;
   flex: none;
   background: inherit;
-  padding: 0 11px;
+  --sjf-cell-padding: 11px;
+  padding: 0 var(--sjf-cell-padding);
   border-right: 1px solid var(--line);
   overflow: hidden;
 }
@@ -156,7 +154,15 @@
 .grid-cell[aria-selected='true'] {
   background: color-mix(in srgb, var(--accent) 11%, var(--paper));
 }
-.grid-cell.current { box-shadow: inset 0 0 0 2px var(--accent); }
+.grid-cell.current::after,
+.grid-cell:has(> .sjf-form--cell:focus-within)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
 .cell-text {
   flex: 1;
   min-width: 0;
@@ -166,7 +172,7 @@
   line-height: 1.5;
 }
 .grid-cell.wrap .cell-text {
-  white-space: normal;
+  white-space: pre-wrap;
   overflow-wrap: anywhere;
   padding-block: 8px;
 }
@@ -211,13 +217,25 @@
   inset-block: 0;
   background: var(--accent);
 }
+/* Keep display slots in normal flow. Only a field placed directly in the slot fills the cell. */
+.grid-cell:has(> .cell-text > .sjf-label) {
+  padding-inline: 0;
+}
+.grid-cell:has(> .cell-text > .sjf-label) .grid-actions {
+  margin-left: 5px;
+}
+.grid-cell .cell-text.sjf-form--cell:has(> .sjf-label) {
+  align-self: stretch;
+  flex: 1 1 0;
+  width: auto;
+  padding: 0;
+  user-select: text;
+}
 .sjf-table-editor {
   position: absolute;
-  inset: 2px;
-  width: calc(100% - 4px);
-  padding: 0 8px;
+  inset: 0;
+  overflow: hidden;
   user-select: text;
-  outline: 0 !important;
   background: var(--paper);
 }
 .grid-detail, .grid-placeholder, .grid-empty {

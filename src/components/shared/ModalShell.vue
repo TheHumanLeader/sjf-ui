@@ -29,7 +29,7 @@
         <h2 :id="id">
           {{ props.title ?? (props.drawer ? '详细信息' : '对话框') }}
         </h2>
-        <button
+        <SJFButton variant="plain"
           v-if="props.closable !== false"
           type="button"
           aria-label="关闭"
@@ -37,7 +37,7 @@
           @click="dismiss('close')"
         >
           <SJFIcon name="close" :size="size" />
-        </button>
+        </SJFButton>
       </header>
       <div class="sjf-modal-body"><slot /></div>
       <footer v-if="slots.footer" class="sjf-modal-footer">
@@ -46,6 +46,7 @@
   ></Teleport>
 </template>
 <script setup vapor lang="ts">
+import SJFButton from '../Button/index.vue'
 import { ref, shallowRef, watch, onMounted, onBeforeUnmount, useId } from 'vue'
 import SJFIcon from '../Icon/index.vue'
 import { resolveSjfOverlayMount } from '../../core/overlay'

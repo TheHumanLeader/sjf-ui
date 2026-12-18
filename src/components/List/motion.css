@@ -45,6 +45,17 @@
     opacity var(--sjf-motion-enter, 220ms) var(--sjf-motion-ease-enter, ease);
 }
 
+.sjf-list.sjf-list[data-indicator='segmented'] > .sjf-list__active-indicator::before {
+  background: var(--md-sys-color-surface-container-lowest);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 10%);
+}
+
+.sjf-list.sjf-list[data-indicator='underline'] > .sjf-list__active-indicator::before {
+  inset-block-start: auto;
+  height: 2px;
+  background: var(--sjf-list-active-color, var(--md-sys-color-primary));
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root:not([data-sjf-motion='full']) .sjf-list.sjf-list:not(.is-multiple) > .sjf-list__active-indicator::before {
     transition-duration: 1ms !important;

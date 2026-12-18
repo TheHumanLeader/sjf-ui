@@ -11,7 +11,7 @@
         :class="{ done: index < model, active: index === model }"
         :aria-current="index === model ? 'step' : undefined"
       >
-        <button
+        <SJFButton variant="plain"
           v-if="props.clickable"
           type="button"
           :disabled="item.disabled"
@@ -24,7 +24,7 @@
             ><strong>{{ item.title }}</strong
             ><small>{{ item.description }}</small></span
           >
-        </button>
+        </SJFButton>
         <div v-else class="sjf-step-copy">
           <span class="sjf-step-number">{{
             index < model ? '✓' : index + 1
@@ -39,6 +39,7 @@
   </nav>
 </template>
 <script setup vapor lang="ts">
+import SJFButton from '../Button/index.vue'
 import { useSjfControl, useSjfValue } from '../shared/control'
 import type { SjfStepsProps } from './index'
 const props = defineProps<SjfStepsProps>()

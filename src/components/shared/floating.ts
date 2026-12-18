@@ -62,9 +62,10 @@ export function useSjfFloating(
       event.preventDefault()
       event.stopPropagation()
       close()
-      anchor.value
-        ?.querySelector<HTMLElement>('button,input,[tabindex]')
-        ?.focus()
+      const target = anchor.value
+      const focusable = 'button,input,a[href],[tabindex]'
+      const trigger = target?.matches(focusable) ? target : target?.querySelector<HTMLElement>(focusable)
+      trigger?.focus({ preventScroll: true })
     }
   }
   async function sync() {

@@ -12,7 +12,7 @@
       </div>
       <div class="demo-toolbar">
         <div class="demo-sizes" aria-label="演示尺寸">
-          <button
+          <SJFButton variant="plain"
             v-for="value in sizes"
             :key="value"
             type="button"
@@ -20,9 +20,9 @@
             @click="demoSize = value"
           >
             {{ value }}
-          </button>
+          </SJFButton>
         </div>
-        <label><input v-model="disabled" type="checkbox" /> 禁用表单控件</label>
+        <SJFCheckbox v-model="disabled" :label-option="{ bare: true }" text="禁用表单控件" />
       </div>
       <div class="demo-card">
         <div class="demo-titlebar">

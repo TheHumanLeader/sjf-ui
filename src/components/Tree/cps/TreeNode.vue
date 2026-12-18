@@ -23,7 +23,7 @@
       }"
       @click.stop="select"
     >
-      <button
+      <SJFButton variant="plain"
         v-if="node.children?.length"
         type="button"
         tabindex="-1"
@@ -38,7 +38,7 @@
           name="chevron_right"
           :size="size"
           :class="{ rotated: expanded.includes(node.value) }"
-        /></button
+        /></SJFButton
       ><span v-else class="sjf-tree-spacer"></span
       ><SJFIcon v-if="node.icon" :name="node.icon" :size="size" /><span>{{
         node.label
@@ -71,6 +71,7 @@
   </li>
 </template>
 <script setup vapor lang="ts">
+import SJFButton from '../../Button/index.vue'
 import { computed } from 'vue'
 import SJFIcon from '../../Icon/index.vue'
 import type { SjfTreeNode } from '../index'

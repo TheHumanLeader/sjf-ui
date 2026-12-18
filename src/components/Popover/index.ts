@@ -6,6 +6,8 @@ export interface SjfPopoverProps {
   title?: string
   label?: string
   placement?: SjfOverlayPlacement
+  /** Existing trigger for a manually controlled popover. */
+  anchor?: HTMLElement
   trigger?: 'click' | 'hover' | 'manual'
   disabled?: boolean
   tooltip?: boolean

@@ -8,7 +8,7 @@
         role="switch"
         :checked="model"
         :aria-checked="model"
-        :aria-label="props.label"
+        :aria-label="(attrs['aria-label'] as string | undefined) ?? props.label"
         :name="props.name"
         :required="required"
         :disabled="disabled || props.readonly"

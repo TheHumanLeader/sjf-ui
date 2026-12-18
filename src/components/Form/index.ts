@@ -7,6 +7,10 @@ import type {
 } from '../Label'
 
 export interface SjfFormProps {
+  /** Use browser submit semantics for a standalone form. */
+  native?: boolean
+  /** Fit child controls into an existing table cell. */
+  cell?: boolean
   columns?: number
   gap?: SjfSize | 0
   size?: SjfSize

@@ -1,3 +1,4 @@
+import { SJFScrollbar } from './Scrollbar/factory'
 import SJFForm from './Form/index.vue'
 import SJFInput from './Input/index.vue'
 import SJFLabel from './Label/index.vue'
@@ -56,6 +57,7 @@ export {
   SJFDivider,
   SJFSpace,
   SJFSplitter,
+  SJFScrollbar,
   SJFEmpty,
   SJFSkeleton,
   SJFProgress,
@@ -100,6 +102,7 @@ export const sjfComponents = {
   SJFDivider,
   SJFSpace,
   SJFSplitter,
+  SJFScrollbar,
   SJFEmpty,
   SJFSkeleton,
   SJFProgress,

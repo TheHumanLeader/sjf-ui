@@ -13,7 +13,7 @@
       </div>
 
       <div class="hero-actions form-mode-actions">
-        <button
+        <SJFButton variant="plain"
           v-for="item in modes"
           :key="item"
           type="button"
@@ -22,13 +22,13 @@
           @click="mode = item"
         >
           {{ item }}
-        </button>
+        </SJFButton>
       </div>
 
       <div class="align-toolbar">
         <div class="align-group">
           <strong>Label 对齐</strong>
-          <button
+          <SJFButton variant="plain"
             v-for="item in alignChoices"
             :key="`label-${item}`"
             type="button"
@@ -37,11 +37,11 @@
             @click="labelAlign = item"
           >
             {{ item }}
-          </button>
+          </SJFButton>
         </div>
         <div class="align-group">
           <strong>Content 对齐</strong>
-          <button
+          <SJFButton variant="plain"
             v-for="item in alignChoices"
             :key="`content-${item}`"
             type="button"
@@ -50,7 +50,7 @@
             @click="contentAlign = item"
           >
             {{ item }}
-          </button>
+          </SJFButton>
         </div>
       </div>
 
@@ -227,6 +227,7 @@
 </template>
 
 <script setup vapor lang="ts">
+import SJFButton from '@/components/Button/index.vue'
 import { reactive, ref } from 'vue'
 import SjfForm from '@/components/Form/index.vue'
 import SjfInput from '@/components/Input/index.vue'

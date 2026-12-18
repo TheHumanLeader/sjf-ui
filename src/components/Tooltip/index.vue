@@ -7,19 +7,20 @@
     :placement="props.placement ?? 'top'"
     ><template #trigger="binding"
       ><slot v-bind="binding"
-        ><button
+        ><SJFButton variant="plain"
           class="sjf-tooltip-default"
           type="button"
           :disabled="props.disabled"
           v-bind="binding.attrs"
         >
           {{ props.label ?? '查看提示' }}
-        </button></slot
+        </SJFButton></slot
       ></template
     >{{ props.text }}</SJFPopover
   >
 </template>
 <script setup vapor lang="ts">
+import SJFButton from '../Button/index.vue'
 import SJFPopover from '../Popover/index.vue'
 import { computed } from 'vue'
 import { useSjfValue } from '../shared/control'

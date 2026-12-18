@@ -28,14 +28,14 @@
             <small class="sjf-muted"
               >{{ Math.ceil(file.size / 1024) }} KB</small
             ></span
-          ><button
+          ><SJFButton variant="plain"
             type="button"
             :disabled="disabled || props.readonly"
             :aria-label="'移除 ' + file.name"
             @click="remove(index)"
           >
             <SJFIcon name="close" size="sm" />
-          </button>
+          </SJFButton>
         </li>
       </ul>
       <p v-if="message" role="alert" class="sjf-upload-error">{{ message }}</p>
@@ -43,6 +43,7 @@
   >
 </template>
 <script setup vapor lang="ts">
+import SJFButton from '../Button/index.vue'
 import { ref, useAttrs } from 'vue'
 import SJFIcon from '../Icon/index.vue'
 import FieldShell from '../shared/FieldShell.vue'

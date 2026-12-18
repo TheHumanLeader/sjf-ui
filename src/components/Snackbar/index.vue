@@ -28,7 +28,7 @@
       >
         <span
           ><slot>{{ props.message }}</slot></span
-        ><button
+        ><SJFButton variant="plain"
           v-if="props.action"
           type="button"
           @click="
@@ -38,13 +38,14 @@
             }
           "
         >
-          {{ props.action }}</button
-        ><button type="button" aria-label="关闭消息" @click="close">
+          {{ props.action }}</SJFButton
+        ><SJFButton variant="plain" type="button" aria-label="关闭消息" @click="close">
           <SJFIcon name="close" :size="size" />
-        </button></div></Transition
+        </SJFButton></div></Transition
   ></Teleport>
 </template>
 <script setup vapor lang="ts">
+import SJFButton from '../Button/index.vue'
 import { shallowRef, watch, onMounted, onBeforeUnmount } from 'vue'
 import SJFIcon from '../Icon/index.vue'
 import { resolveSjfOverlayMount } from '../../core/overlay'

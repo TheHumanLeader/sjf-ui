@@ -17,8 +17,8 @@
 
       <div class="top-actions">
         <label class="docs-search">
-          <span aria-hidden="true">⌕</span>
-          <input
+          <SJFIcon name="search" size="sm" />
+          <SJFInput size="nm" :label-option="{ bare: true }"
             v-model="query"
             type="search"
             placeholder="搜索 SJF-UI..."
@@ -30,11 +30,11 @@
 
         <SJFDropdown menu placement="bottom-end">
           <template #default="{ attrs }">
-            <button v-bind="attrs" class="theme-toggle theme-picker" type="button" title="切换主题">
+            <SJFButton variant="plain" v-bind="attrs" class="theme-toggle theme-picker" type="button" title="切换主题">
               <span class="theme-toggle__dot" aria-hidden="true"></span>
               {{ SJF_THEME_PRESETS[currentTheme].label }}
               <SJFIcon name="expand_more" size="mn" />
-            </button>
+            </SJFButton>
           </template>
           <template #content="{ closeAll }">
             <SJFList type="menu" aria-label="选择主题" class="theme-options">
@@ -57,9 +57,9 @@
           </template>
         </SJFDropdown>
 
-        <button class="theme-toggle docs-motion-toggle" type="button" aria-label="切换动画预览" @click="togglePreviewMotion">动画：{{ previewMotion === 'full' ? '完整' : previewMotion === 'system' ? '系统' : '减少' }}</button>
+        <SJFButton variant="plain" class="theme-toggle docs-motion-toggle" type="button" aria-label="切换动画预览" @click="togglePreviewMotion">动画：{{ previewMotion === 'full' ? '完整' : previewMotion === 'system' ? '系统' : '减少' }}</SJFButton>
         <a class="icon-link" href="#/components" aria-label="组件总览">{{ componentCatalog.length }}</a>
-        <span class="version-chip">v{{ version }}</span>
+        <SJFChip class="version-chip" size="sm">v{{ version }}</SJFChip>
         <a
           class="icon-link"
           href="https://github.com/TheHumanLeader/sjf-ui"
@@ -69,8 +69,13 @@
         >
           GH
         </a>
+        <SJFButton variant="plain" class="theme-toggle docs-settings" icon="settings" size="nm"
+          aria-label="SJFUI 全局设置" title="SJFUI 全局设置" aria-haspopup="dialog"
+          :aria-expanded="settingsOpen" @click="settingsOpen = true" />
       </div>
     </header>
+
+    <GlobalSettings v-model="settingsOpen" />
 
     <aside class="docs-sidebar">
       <div class="sidebar-scroll">
@@ -97,6 +102,7 @@
       <ListPage v-else-if="route === '/components/list'" />
       <RouterPage v-else-if="route === '/components/router'" />
       <TablePage v-else-if="componentEntry?.name === 'Table'" :entry="componentEntry" />
+      <ScrollbarPage v-else-if="componentEntry?.name === 'Scrollbar'" :entry="componentEntry" />
       <SplitterPage v-else-if="componentEntry?.name === 'Splitter'" :entry="componentEntry" />
       <LabelPage v-else-if="route === '/components/label'" />
       <FormPage v-else-if="route === '/components/form'" />
@@ -108,9 +114,12 @@
 </template>
 
 <script setup vapor lang="ts">
+import SJFChip from '@/components/Chip/index.vue'
+import SJFInput from '@/components/Input/index.vue'
+import SJFButton from '@/components/Button/index.vue'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { version } from '../package.json'
-import { readStoredSjfTheme, setSjfTheme, SJF_THEME_PRESETS, type SjfThemeName } from '@/core/theme'
+import { SJF_THEME_PRESETS, type SjfThemeName } from '@/core/theme'
 import SJFDropdown from '@/components/Dropdown/index.vue'
 import SJFList from '@/components/List/index.vue'
 import SJFItem from '@/components/Item/index.vue'
@@ -121,6 +130,7 @@ import IconPage from './pages/IconPage.vue'
 import ListPage from './pages/ListPage.vue'
 import RouterPage from './pages/RouterPage.vue'
 import TablePage from './pages/TablePage.vue'
+import ScrollbarPage from './pages/ScrollbarPage.vue'
 import SplitterPage from './pages/SplitterPage.vue'
 import LabelPage from './pages/LabelPage.vue'
 import FormPage from './pages/FormPage.vue'
@@ -129,7 +139,8 @@ import NotFoundPage from './pages/NotFoundPage.vue'
 import ComponentPage from './pages/ComponentPage.vue'
 import ComponentsPage from './pages/ComponentsPage.vue'
 import { componentCatalog, componentGroups } from './catalog'
-import { readPreviewMotion, applyPreviewMotion } from './preview'
+import { currentTheme, previewMotion } from './preview'
+import GlobalSettings from './cps/GlobalSettings.vue'
 
 interface NavigationItem {
   label: string
@@ -150,12 +161,10 @@ const navigation: NavigationGroup[] = [
 const route = ref(readRoute())
 const query = ref('')
 const componentEntry = computed(() => componentCatalog.find(c => c.path === route.value))
-const previewMotion = ref(readPreviewMotion())
+const settingsOpen = ref(false)
 function togglePreviewMotion() {
   previewMotion.value = previewMotion.value === 'full' ? 'system' : previewMotion.value === 'system' ? 'reduced' : 'full'
-  applyPreviewMotion(previewMotion.value)
 }
-const currentTheme = ref<SjfThemeName>(readStoredSjfTheme())
 const presets = Object.values(SJF_THEME_PRESETS)
 
 const filteredNavigation = computed(() => {
@@ -196,12 +205,11 @@ function goFirstSearchResult(): void {
 
 function chooseTheme(next: SjfThemeName, close?: () => void): void {
   currentTheme.value = next
-  setSjfTheme(next)
   close?.()
 }
 
 function focusSearch(event: KeyboardEvent): void {
-  if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return
+  if (settingsOpen.value || event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return
   const target = event.target as HTMLElement | null
   if (target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA') return
   event.preventDefault()

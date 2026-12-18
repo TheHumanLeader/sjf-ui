@@ -7,7 +7,7 @@
         :checked="model"
         :indeterminate="props.indeterminate"
         :aria-checked="props.indeterminate ? 'mixed' : model"
-        :aria-label="props.label"
+        :aria-label="(attrs['aria-label'] as string | undefined) ?? props.label"
         :name="props.name"
         :required="required"
         :disabled="disabled || props.readonly"

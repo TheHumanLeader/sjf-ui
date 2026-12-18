@@ -10,7 +10,7 @@
   import '@/styles/index.css'
   import TableLayout from './TableLayout.vue'
 
-  createVaporApp(TableLayout).use(SJFUI).mount('#app')
+  const fixture = createVaporApp(TableLayout).use(SJFUI).mount('#app')
   const output = document.querySelector('output')
   const check = (ok, description) => {
     if (!ok) {
@@ -31,8 +31,50 @@
   check(table.querySelector('.grid-head [data-field="id"]').ariaRowSpan === '3', 'Header row span')
   const viewport = table.querySelector('.sjf-table-viewport')
   const head = table.querySelector('.grid-head-scroll')
+  const bar = viewport.$sjf?.scrollbar
+  const tracks = table.querySelector('.sjf-scrollbar')
+  check(bar?.viewport === viewport && tracks && !viewport.contains(tracks), 'Table uses its own viewport')
+  const otherViewport = flat.querySelector('.sjf-table-viewport')
+  check(otherViewport.$sjf?.scrollbar?.viewport === otherViewport && otherViewport.$sjf.scrollbar !== bar,
+    'Each table owns its scrollbar')
+  check(table.querySelectorAll('.sjf-scrollbar').length === 1 && viewport.querySelector(':scope > .grid-plane'),
+    'One scrollbar and no extra viewport wrapper')
+  check(Math.abs(bounds(tracks).top - bounds(viewport).top) < 1 &&
+    Math.abs(bounds(tracks).bottom - bounds(viewport).bottom) < 1, 'Tracks only cover the body')
+  const gutters = (el, right, bottom) => el.offsetWidth - el.clientWidth === right &&
+    el.offsetHeight - el.clientHeight === bottom
+  await settle()
+  check(gutters(viewport, 14, 14) && gutters(otherViewport, 0, 0), 'Only reserve overflowing axes')
+  const trackColor = getComputedStyle(viewport).borderRightColor
+  check(trackColor !== 'rgba(0, 0, 0, 0)' && trackColor === getComputedStyle(viewport).borderBottomColor,
+    'Both reserved tracks are tinted before hover')
+  const pinned = table.querySelector('.grid-line .right')
+  const rightEdge = bounds(pinned).right
+  for (const entering of [true, false]) {
+    viewport.dispatchEvent(new PointerEvent(entering ? 'pointerenter' : 'pointerleave'))
+    await settle()
+    check(tracks.querySelector('.is-y').classList.contains('is-visible') === entering, 'Hover toggles thumb')
+    check(getComputedStyle(viewport).borderRightColor === trackColor, 'Track color stays visible')
+    check(gutters(viewport, 14, 14) && bounds(pinned).right === rightEdge &&
+      head.clientWidth === viewport.clientWidth, 'Hover keeps table geometry stable')
+  }
+  flat.style.width = '210px'
+  SJFUI.setScrollbar({ thickness: 16 })
+  await settle()
+  await settle()
+  check(gutters(viewport, 20, 20) && gutters(otherViewport, 0, 20), 'Live thickness and horizontal-only overflow')
+  SJFUI.setScrollbar({ reserve: false, animation: false })
+  await settle()
+  await settle()
+  check(gutters(viewport, 0, 0), 'Overlay mode releases gutters')
+  flat.style.width = ''
+  SJFUI.setScrollbar({ thickness: undefined, reserve: undefined, animation: undefined })
+  await settle()
+  await settle()
+  check(gutters(viewport, 14, 14) && gutters(otherViewport, 0, 0), 'Restore gutters after resize')
   for (const offset of [0, 2000, viewport.scrollWidth]) {
-    viewport.scrollLeft = offset
+    bar.scrollTo({ left: offset })
+    check(viewport.scrollLeft === Math.min(offset, viewport.scrollWidth - viewport.clientWidth), 'Scrollbar API')
     await settle()
     check(bounds(head).bottom === bounds(viewport).top, 'Body-only scrollbar')
     check(head.clientWidth === viewport.clientWidth, 'Scrollbar gutter')
@@ -54,5 +96,163 @@
   const sheet = bounds(table.querySelector('.sheet'))
   const frame = bounds(table.querySelector('.grid-frame'))
   check(sheet.right === frame.right && sheet.bottom === frame.bottom, 'Configuration stays in table')
+  const rowHeight = table.querySelector('.sheet [aria-label="行高"]')
+  const indicator = rowHeight.querySelector('.sjf-list__active-indicator')
+  const [auto, fixed] = rowHeight.querySelectorAll('button')
+  await settle()
+  check(indicator.classList.contains('is-ready') && auto.ariaSelected === 'true', 'Row height switch ready')
+  const motion = document.documentElement.dataset.sjfMotion
+  document.documentElement.dataset.sjfMotion = 'full'
+  await settle()
+  const sliding = new Promise(resolve => {
+    indicator.addEventListener('transitionrun', event => {
+      if (event.propertyName === 'transform') resolve(true)
+    })
+    setTimeout(() => resolve(false), 1200)
+  })
+  fixed.click()
+  check(await sliding, 'Row height highlight must slide')
+  await Promise.all(indicator.getAnimations().map(animation => animation.finished))
+  check(fixed.ariaSelected === 'true' && bounds(indicator).left === bounds(fixed).left &&
+    bounds(indicator).width === bounds(fixed).width, 'Row height highlight follows selected width and position')
+  document.documentElement.dataset.sjfMotion = 'reduced'
+  await settle()
+  fixed.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }))
+  await settle()
+  check(auto.ariaSelected === 'true' && getComputedStyle(indicator).transitionDuration === '0.001s',
+    'Keyboard switch respects reduced motion')
+  if (motion === undefined) delete document.documentElement.dataset.sjfMotion
+  else document.documentElement.dataset.sjfMotion = motion
+  for (const grid of [...document.querySelectorAll('.sjf-table:not(.reuse-grid)')].slice(3)) {
+    const full = (cell, field, name) => {
+      check(field && Math.abs(bounds(field).height - cell.clientHeight) < 1 &&
+        Math.abs(bounds(field).width - cell.clientWidth) < 1, name + ' fills cell')
+    }
+    for (const [field, selector] of [['text', 'input'], ['description', 'textarea'], ['statusSlot', '.sjf-select']]) {
+      const cell = grid.querySelector('.grid-line [data-field="' + field + '"]')
+      const control = cell.querySelector('.is-bare ' + selector)
+      full(cell, control, field)
+      if (field === 'text') {
+        control.focus()
+        check(getComputedStyle(control).outlineStyle === 'none', 'Only the grid cell paints focus')
+        control.blur()
+      }
+    }
+    const key = name => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {
+      key: name, bubbles: true, cancelable: true,
+    }))
+    for (const [field, selector] of [
+      ['name', 'textarea'], ['amount', 'input[type=number]'],
+      ['flag', 'input[type=checkbox]'], ['status', '[role=combobox]'],
+    ]) {
+      const cell = grid.querySelector('.grid-line [data-field="' + field + '"]')
+      const before = bounds(cell)
+      cell.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+      await settle()
+      const form = cell.querySelector('.sjf-form--cell')
+      const input = form?.querySelector('.is-bare ' + selector)
+      check(input && document.activeElement === input, field + ' editor and focus')
+      check(grid.querySelectorAll('.sjf-table-editor').length === 1, 'Only one mounted editor')
+      full(cell, field === 'status' ? form.querySelector('.sjf-select') : field === 'flag' ? form : input, field)
+      const box = bounds(input)
+      check(box.width > 0 && box.height > 0 && box.left >= before.left && box.right <= before.right &&
+        box.top >= before.top && box.bottom <= before.bottom, field + ' must fit cell')
+      check(before.height === bounds(cell).height && before.width === bounds(cell).width, field + ' stable layout')
+      if (field === 'amount') {
+        check(!form.querySelector('button') && getComputedStyle(input).textAlign === 'right', 'Compact number')
+        input.value = '-15.25'
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+      } else if (field === 'flag') input.click()
+      else if (field === 'name') {
+        input.value = 'discard'
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+      }
+      await settle()
+      key(field === 'amount' ? 'Tab' : field === 'flag' ? 'Enter' : 'Escape')
+      await settle()
+      check(!grid.querySelector('.sjf-table-editor'), field + ' exit')
+      if (field === 'flag') check(cell.textContent.trim() === 'true', 'Checkbox commit')
+      if (field === 'amount') check(cell.textContent.trim() === '-15.25', 'Numeric commit')
+      if (field === 'name') {
+        check(cell.textContent.includes('Wrapped'), 'Cancel text')
+        const text = cell.querySelector('.cell-text')
+        check(getComputedStyle(text).whiteSpace === 'pre-wrap', 'Retain line breaks')
+        cell.scrollIntoView({ block: 'center' })
+        await settle()
+        const range = document.createRange()
+        range.setStart(text.firstChild, 3)
+        range.collapse(true)
+        const point = bounds(range)
+        cell.dispatchEvent(new MouseEvent('dblclick', {
+          bubbles: true, clientX: Math.round(point.left), clientY: Math.round(point.top + point.height / 2),
+        }))
+        await settle()
+        const editor = cell.querySelector('textarea')
+        const expected = document.caretPositionFromPoint ? 3 : editor.value.length
+        check(editor.selectionStart === expected && editor.selectionEnd === expected, 'Double click caret')
+        key('Escape')
+        await settle()
+      }
+    }
+  }
+  const host = document.querySelector('.reuse-grid .sjf-table-viewport')
+  const line = index => host.querySelector('[data-line="' + index + '"]')
+  const cell = (index, field) => line(index).querySelector('[data-field="' + field + '"]')
+  const move = async (top, left = 0) => {
+    host.scrollTo({top, left})
+    await settle()
+    await settle()
+  }
+  const retained = line(3)
+  await move(216)
+  check(line(3) === retained, 'An overlapping row keeps its DOM')
+  await move(0)
+  const first = cell(0, 'name')
+  first.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }))
+  await settle()
+  check(first.ariaSelected === 'true', 'Initial selection')
+  await move(7200, 1450)
+  check(!line(0) && !host.querySelector('.current, [aria-selected="true"], .sjf-table-editor'), 'Offscreen selection stays offscreen')
+  check(!host.querySelector('.state'), 'Scrolled out custom column')
+  for (const top of [7200, 14300, 470, 0]) {
+    await move(top)
+    const rendered = host.querySelectorAll('[data-line]')
+    check(rendered.length > 0 && rendered.length < 24, 'Bounded row window')
+    for (const row of rendered) {
+      const id = Number(row.dataset.line)
+      const state = row.querySelector('.state')
+      check(cell(id, 'name').textContent.trim() === 'Name ' + id && cell(id, 'id').textContent.trim() === String(id), 'Fresh pinned values')
+      check(state.textContent === 'State ' + id && state.classList.contains('odd') === !!(id % 2) &&
+        getComputedStyle(state).color === (id % 2 ? 'rgb(255, 0, 0)' : 'rgb(0, 0, 255)'), 'Fresh slot value, class and style')
+      check((cell(id, 'name').ariaSelected === 'true') === (id === 0), 'Selection follows the correct row')
+    }
+  }
+  fixture.restyle()
+  await settle()
+  await move(3600, 920)
+  await move(0)
+  const styled = cell(0, 'state')
+  check(styled.classList.contains('wrap') && styled.style.width === '178px' &&
+    getComputedStyle(styled).textAlign === 'right' && styled.style.justifyContent === 'flex-end', 'Updated column style after scrolling back')
+  const oldRow = line(0)
+  fixture.rename()
+  await settle()
+  check(oldRow === line(0) && cell(0, 'name').textContent.trim() === 'Updated' &&
+    line(0).querySelector('.state.odd')?.textContent === 'Updated state', 'In-place changes on retained row')
+  cell(0, 'local').querySelector('input').value = 'private draft'
+  cell(0, 'name').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+  await settle()
+  const draft = cell(0, 'name').querySelector('input')
+  draft.value = 'old editor draft'
+  draft.dispatchEvent(new Event('input', { bubbles: true }))
+  fixture.replace()
+  await settle()
+  check(!host.querySelector('.current, [aria-selected="true"], .sjf-table-editor'), 'Replacement clears editing and selection')
+  check(cell(0, 'local').querySelector('input').value === '' && !oldRow.isConnected, 'Do not reuse stateful slots for a replacement row')
+  check(cell(0, 'name').textContent.trim() === 'New' && line(0).querySelector('.state:not(.odd)')?.textContent === 'New state', 'Replacement row content')
+  const replaced = line(0)
+  fixture.refresh()
+  await settle()
+  check(!replaced.isConnected && cell(0, 'name').textContent.trim() === 'New', 'Explicit refresh invalidates retained DOM')
   output.textContent = 'Passed'
 </script>

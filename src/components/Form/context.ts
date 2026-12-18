@@ -3,6 +3,7 @@ import type { SjfHorizontalAlign, SjfLabelOption } from '../Label'
 import type { SjfSize } from '../../core/size'
 
 export interface SjfFormContext {
+  cell: ComputedRef<boolean>
   columns: ComputedRef<number>
   size: ComputedRef<SjfSize | undefined>
   labelOption: ComputedRef<SjfLabelOption>

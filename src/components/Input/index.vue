@@ -58,7 +58,7 @@
         {{ countText }}
       </span>
 
-      <button
+      <SJFButton variant="plain"
         v-if="canClear"
         class="sjf-input__action"
         type="button"
@@ -68,9 +68,9 @@
         @click="clear"
       >
         <span aria-hidden="true">×</span>
-      </button>
+      </SJFButton>
 
-      <button
+      <SJFButton variant="plain"
         v-if="canTogglePassword"
         class="sjf-input__action sjf-input__password-action"
         type="button"
@@ -80,12 +80,13 @@
         @click="togglePassword"
       >
         {{ passwordVisible ? '隐藏' : '显示' }}
-      </button>
+      </SJFButton>
     </div>
   </SjfLabel>
 </template>
 
 <script setup vapor lang="ts">
+import SJFButton from '../Button/index.vue'
 import { computed, nextTick, ref, useAttrs, watch } from 'vue'
 import SjfLabel from '../Label/index.vue'
 import { useSjfFormContext } from '../Form/context'
@@ -146,13 +147,13 @@ const resolvedError = computed(() =>
 )
 
 const embedded = computed(() =>
-  resolvedMode.value === 'm3' || resolvedMode.value.includes('box'),
+  form?.cell.value || props.labelOption?.bare || form?.labelOption.value.bare || resolvedMode.value === 'm3' || resolvedMode.value.includes('box'),
 )
 const filled = computed(() => String(localValue.value ?? '').length > 0)
 const hasLabel = computed(() => Boolean(props.label || slots.label))
 const resolvedPlaceholder = computed(() => {
   const placeholder = props.placeholder ?? ''
-  if (resolvedMode.value !== 'm3' || !hasLabel.value) return placeholder
+  if (form?.cell.value || props.labelOption?.bare || resolvedMode.value !== 'm3' || !hasLabel.value) return placeholder
   return focused.value ? placeholder : ''
 })
 const resolvedType = computed(() => {
@@ -225,8 +226,8 @@ function togglePassword(): void {
   void nextTick(() => inputRef.value?.focus())
 }
 
-function focus(): void {
-  inputRef.value?.focus()
+function focus(options?: FocusOptions): void {
+  inputRef.value?.focus(options)
 }
 
 function blur(): void {

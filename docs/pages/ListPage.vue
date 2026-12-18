@@ -164,7 +164,7 @@
       </div>
 
       <div class="hero-actions list-size-actions">
-        <button
+        <SJFButton variant="plain"
           v-for="size in sizes"
           :key="size"
           class="secondary-action list-size-button"
@@ -173,11 +173,11 @@
           @click="listSize = size"
         >
           {{ size }}
-        </button>
+        </SJFButton>
       </div>
 
       <div class="hero-actions list-size-actions" role="group" aria-label="行高模式">
-        <button
+        <SJFButton variant="plain"
           v-for="mode in itemHeightModes"
           :key="mode"
           class="secondary-action list-size-button"
@@ -187,7 +187,7 @@
           @click="itemHeightMode = mode"
         >
           {{ mode }}
-        </button>
+        </SJFButton>
       </div>
 
       <article class="demo-card">
@@ -317,7 +317,7 @@
       </div>
 
       <div class="hero-actions list-size-actions">
-        <button
+        <SJFButton variant="plain"
           class="secondary-action list-size-button"
           :class="{ selected: showTreeLines }"
           :aria-pressed="showTreeLines"
@@ -325,7 +325,7 @@
           @click="showTreeLines = !showTreeLines"
         >
           层级连线
-        </button>
+        </SJFButton>
       </div>
 
       <article class="demo-card">
@@ -528,6 +528,7 @@
             <tr><td><code>multiple</code></td><td>boolean</td><td>启用多 active</td></tr>
             <tr><td><code>horizontal</code></td><td>boolean</td><td>横向 List，默认 false</td></tr>
             <tr><td><code>height</code></td><td>string | number</td><td>限制总高度，溢出时启用两端分页滚动</td></tr>
+            <tr><td><code>indicator</code></td><td>fill | segmented | underline</td><td>横向单选的高亮样式。分段和下划线模式支持方向键、Home 和 End 切换。</td></tr>
             <tr><td><code>item-height-mode</code></td><td>auto | fixed</td><td>默认 auto，随内容增高。fixed 使用每项 size 对应的控件高度</td></tr>
             <tr><td><code>size</code></td><td>SjfSize</td><td>mn | sm | nm | md | lg，内部 Item 自动继承</td></tr>
             <tr><td><code>activeColor</code></td><td>CSS color</td><td>active 前景色及状态底色</td></tr>
@@ -541,6 +542,7 @@
 </template>
 
 <script setup vapor lang="ts">
+import SJFButton from '@/components/Button/index.vue'
 import { ref } from 'vue'
 import SJFCollapse from '@/components/Collapse/index.vue'
 import SJFDropdown from '@/components/Dropdown/index.vue'

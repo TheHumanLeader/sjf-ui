@@ -4,10 +4,11 @@
     <p>同一组列切换本地数组和模拟分页接口。先在表头筛选，再打开「高级查询」添加查询或分组。展开底部的「SJF-Query 请求预览」可查看合并后的条件。</p>
   </div>
   <div class="query-example">
-    <div class="source-switch">
-      <button type="button" :aria-pressed="!remote" @click="remote = false">静态数组</button>
-      <button type="button" :aria-pressed="remote" @click="remote = true">动态分页</button>
-    </div>
+    <SJFList class="source-switch" horizontal indicator="segmented" aria-label="数据来源"
+      :model-value="remote" @update:model-value="remote = Boolean($event)">
+      <SJFItem :value="false" title="静态数组" />
+      <SJFItem :value="true" title="动态分页" />
+    </SJFList>
     <OrderTable v-if="remote" />
     <StudentTable v-else />
     <p v-if="remote" class="request">第 {{ request.page }} 页 · 每页 {{ request.pageSize }} 条 · {{ request.condition || '未设置查询条件' }}</p>
@@ -29,9 +30,12 @@
     </tbody>
   </table></div>
   <p>可单独从 sjf-ui/query 导入解析器。下方展示示例条件的解析结果。</p>
-  <details><summary>查看条件树</summary><div class="code-card"><pre><code>{{ tree }}</code></pre></div></details>
+  <SJFCollapse label="查看条件树"><template #content><div class="code-card"><pre><code>{{ tree }}</code></pre></div></template></SJFCollapse>
 </template>
 <script setup vapor lang="ts">
+import SJFCollapse from '@/components/Collapse/index.vue'
+import SJFItem from '@/components/Item/index.vue'
+import SJFList from '@/components/List/index.vue'
 import { ref } from 'vue'
 import { SJFTable, SJFTableData, SJFQuery, type SjfColumnDefinition } from '@/index'
 
@@ -91,9 +95,6 @@ const OrderTable = new SJFTable({
 </script>
 <style scoped>
 .query-example { margin-block: 15px; }
-.source-switch { display: flex; gap: 6px; margin-bottom: 10px; }
-.source-switch button { padding: 7px 12px; border-radius: 6px; font-weight: 600; }
-.source-switch button[aria-pressed=true] { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
-.query-example p, .request { margin-top: 8px; color: var(--md-sys-color-on-surface-variant); font-size: 13px; overflow-wrap: anywhere; }
-summary { cursor: pointer; color: var(--md-sys-color-primary); }
+.source-switch { width: fit-content; max-width: 100%; margin-bottom: 10px; }
+.request { margin-top: 8px; color: var(--md-sys-color-on-surface-variant); font-size: 13px; overflow-wrap: anywhere; }
 </style>

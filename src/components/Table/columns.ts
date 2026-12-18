@@ -86,9 +86,26 @@ export function useGridColumns(read: () => readonly SjfTableColumn[], getWidth: 
     return { columns, axis, width, position, pin, always, left: pin ? left : 0, right: pin ? right : 0 }
   })
 
-  const visible = computed(() => {
+  // Moving inside a column doesn't change the body window. Group titles still
+  // track the exact pixel offset independently in headers below.
+  const columnWindow = computed<{ start: number; end: number }>(previous => {
+    const next = layout.value.axis.window(getLeft(), getWidth(), getOverscan())
+    return previous?.start === next.start && previous.end === next.end ? previous : next
+  })
+  function visibleColumns(previousCells?: ReturnType<typeof buildCells>) {
+    const previous = new Map(previousCells?.map(cell => [cell.index, cell]))
+    return buildCells().map(cell => {
+      const old = previous.get(cell.index)
+      if (old && old.column === cell.column && old.gap === cell.gap && old.pinned === cell.pinned &&
+        old.style.width === cell.style.width && old.style.left === cell.style.left &&
+        old.style.right === cell.style.right && old.style.textAlign === cell.style.textAlign) return old
+      return cell
+    })
+  }
+  const visible = computed(visibleColumns)
+  function buildCells() {
     const { columns, axis, width, position, pin, always } = layout.value
-    const range = axis.window(getLeft(), getWidth(), getOverscan())
+    const range = columnWindow.value
     const indices = new Set(always)
     for (let i = range.start; i < range.end; i++) indices.add(i)
     const sorted = [...indices].sort((a, b) => a - b)
@@ -107,7 +124,7 @@ export function useGridColumns(read: () => readonly SjfTableColumn[], getWidth: 
       }
       return { column, index, style, pinned, gap }
     })
-  })
+  }
 
   const headers = computed(() => levels.value.map(row => {
     const { columns, axis, width, pin, position, left, right } = layout.value
@@ -148,6 +165,8 @@ export function useGridColumns(read: () => readonly SjfTableColumn[], getWidth: 
       const index = Number(el.dataset.measureCol)
       const col = layout.value.columns[index]
       if (!col || col.width !== 'auto' || manual.has(col.field)) return
+      // A full-width form field follows the column, so measuring it would grow the column on every pass.
+      if (el.classList.contains('sjf-form--cell') && el.querySelector(':scope > .sjf-label')) return
       const current = updates.get(col.field) ?? layout.value.axis.getSize(index)
       const controls = el.previousElementSibling
       const extra = controls instanceof HTMLElement ? controls.offsetWidth : 0

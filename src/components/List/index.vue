@@ -8,7 +8,7 @@
     }"
     :style="rootStyle"
   >
-    <button
+    <SJFButton variant="plain"
       v-if="hasBoundedHeight"
       class="sjf-list__pager is-previous"
       type="button"
@@ -20,7 +20,7 @@
         :name="props.horizontal ? 'chevron_left' : 'keyboard_arrow_up'"
         size="sm"
       />
-    </button>
+    </SJFButton>
 
     <div
       v-bind="$attrs"
@@ -34,6 +34,7 @@
       }"
       :data-size="effectiveSize"
       :data-type="resolvedType"
+      :data-indicator="props.horizontal && !props.multiple ? props.indicator : undefined"
       :data-orientation="props.horizontal ? 'horizontal' : 'vertical'"
       :role="resolvedRole"
       :aria-label="props.ariaLabel"
@@ -90,7 +91,7 @@
       </template>
     </div>
 
-    <button
+    <SJFButton variant="plain"
       v-if="hasBoundedHeight"
       class="sjf-list__pager is-next"
       type="button"
@@ -102,11 +103,12 @@
         :name="props.horizontal ? 'chevron_right' : 'keyboard_arrow_down'"
         size="sm"
       />
-    </button>
+    </SJFButton>
   </div>
 </template>
 
 <script setup vapor lang="ts">
+import SJFButton from '../Button/index.vue'
 import {
   computed,
   nextTick,
@@ -338,7 +340,12 @@ function cancelScroll(): void {
 
 function handleKeydown(event: KeyboardEvent): void {
   cancelScroll()
-  if (resolvedType.value !== 'menu' || event.defaultPrevented) return
+  if (event.defaultPrevented) return
+  const menu = resolvedType.value === 'menu'
+  const switcher = props.horizontal && !props.multiple &&
+    (props.indicator === 'segmented' || props.indicator === 'underline') &&
+    (resolvedType.value === 'list' || resolvedType.value === 'tabs')
+  if (!menu && !switcher) return
 
   const next = props.horizontal ? 'ArrowRight' : 'ArrowDown'
   const previous = props.horizontal ? 'ArrowLeft' : 'ArrowUp'
@@ -346,22 +353,23 @@ function handleKeydown(event: KeyboardEvent): void {
 
   const viewport = listViewport.value
   if (!viewport) return
-  const current = (event.target as Element | null)?.closest('[role="menuitem"]')
-  if (current?.closest('[role="menu"]') !== viewport) return
+  const selector = '[role="' + itemRole.value + '"]'
+  const current = (event.target as Element | null)?.closest(selector)
+  const container = '[role="' + resolvedRole.value + '"]'
+  if (current?.closest(container) !== viewport) return
 
   const items = Array.from(viewport.querySelectorAll<HTMLElement>(
-    '[role="menuitem"]:not(:disabled):not([aria-disabled="true"])',
-  )).filter((item) => item.closest('[role="menu"]') === viewport && !item.closest('[inert]'))
+    selector + ':not(:disabled):not([aria-disabled="true"])',
+  )).filter((item) => item.closest(container) === viewport && !item.closest('[inert]'))
   if (items.length === 0) return
 
   event.preventDefault()
   const at = items.indexOf(current as HTMLElement)
-  if (event.key === 'Home') items[0].focus()
-  else if (event.key === 'End') items.at(-1)?.focus()
-  else {
-    const step = event.key === next ? 1 : -1
-    items[(at + step + items.length) % items.length].focus()
-  }
+  const step = event.key === next ? 1 : -1
+  const target = event.key === 'Home' ? items[0] : event.key === 'End' ? items[items.length - 1]
+    : items[(at + step + items.length) % items.length]
+  target.focus()
+  if (switcher) target.click()
 }
 
 function scrollDuration(input: 'page' | 'wheel'): number {
@@ -733,6 +741,24 @@ onBeforeUnmount(() => {
   );
 }
 
+.sjf-list[data-indicator='segmented'] {
+  padding: 2px;
+  border-radius: var(--sjf-rd-sm, 6px);
+  background: var(--md-sys-color-surface-container);
+}
+.sjf-list.is-horizontal[data-indicator='segmented'] > :deep(.sjf-item) {
+  padding-inline: 1em;
+  border-radius: 4px;
+}
+.sjf-list.is-horizontal[data-indicator='underline'] {
+  gap: 0;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+}
+.sjf-list.is-horizontal[data-indicator='underline'] > :deep(.sjf-item) {
+  flex: 1;
+  text-align: center;
+  border-radius: 0;
+}
 .sjf-list.is-horizontal.is-bounded {
   overflow-x: auto;
   overflow-y: hidden;

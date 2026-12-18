@@ -71,7 +71,7 @@ function variant(path: string) {
 }
 
 const example = `<script setup vapor lang="ts">
-import { Router } from 'sjf-ui'
+import { Router, SJFButton } from 'sjf-ui'
 import RouterDemoPage from './RouterDemoPage.vue'
 
 const RouterView = new Router([
@@ -85,8 +85,8 @@ draft.onError((route, error) => console.error(route.path, error))
 <\/script>
 
 <template>
-  <button type="button" @click="RouterView.back()">后退</button>
-  <button type="button" @click="RouterView.push('/preview')">预览</button>
+  <SJFButton variant="text" @click="RouterView.back()">后退</SJFButton>
+  <SJFButton variant="text" @click="RouterView.push('/preview')">预览</SJFButton>
   <RouterView />
 </template>`
 </script>

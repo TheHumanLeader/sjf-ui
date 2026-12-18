@@ -12,7 +12,7 @@
         <p>点击预览即可切换整站主题，浏览器会记住你的选择。</p>
       </div>
       <div class="theme-preset-grid">
-        <button
+        <SJFButton variant="plain"
           v-for="preset in presets"
           :key="preset.name"
           type="button"
@@ -43,7 +43,7 @@
             <code>{{ preset.name }}</code>
             <SJFIcon v-if="theme === preset.name" name="check_circle" filled />
           </span>
-        </button>
+        </SJFButton>
       </div>
       <div class="code-card theme-example"><pre><code>SJFUI.setTheme('{{ theme }}')</code></pre></div>
     </section>
@@ -184,9 +184,9 @@ SJFUI.setOverlayMount(() =&gt; document.querySelector('#overlay-root'))</code></
           <code class="inline-code">leave · 160ms</code>
         </div>
 
-        <button class="secondary-action motion-trigger" type="button" @click="motionDemoActive = !motionDemoActive">
+        <SJFButton variant="plain" class="secondary-action motion-trigger" type="button" @click="motionDemoActive = !motionDemoActive">
           切换动画状态
-        </button>
+        </SJFButton>
 
         <div class="motion-demo-track">
           <div class="sjf-motion-demo" :class="{ active: motionDemoActive }">SJF Motion</div>
@@ -244,6 +244,7 @@ SJFUI.setOverlayMount(() =&gt; document.querySelector('#overlay-root'))</code></
 </template>
 
 <script setup vapor lang="ts">
+import SJFButton from '@/components/Button/index.vue'
 import { ref } from 'vue'
 import { SJF_THEME_PRESETS, type SjfThemeName } from '@/core/theme'
 import SJFIcon from '@/components/Icon/index.vue'

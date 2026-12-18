@@ -99,3 +99,5 @@ Multiple Active 保持原来的 Item 级独立填充逻辑，不由 active 数�
   </SJFItem>
 </SJFList>
 ```
+
+横向单选列表可用 indicator="segmented" 显示分段选择，或用 indicator="underline" 显示等宽下划线页签。两种样式复用单选滑动指示条，跟随全局动效设置。左右键、Home、End 切换选项。

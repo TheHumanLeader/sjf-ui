@@ -33,6 +33,7 @@ createVaporApp(App).use(SJFUI, {
   defaultSize: 'nm',
   theme: 'blue',         // blue | jade | violet | clay | pink | starry
   motion: 'system',      // system | full | reduced
+  scrollbar: { visibility: 'hover', thickness: 10, radius: 3, minThumbSize: 20, reserve: true, animation: true },
 }).mount('#app')
 ```
 
@@ -52,11 +53,38 @@ const people = [{ label: '林沐', value: 'lin' }]
 </template>
 ```
 
+## 滚动条
+
+`SJFScrollbar` 默认跟随主题。滑块默认粗细 10px、圆角 3px、最小长度 20px，悬停、键盘聚焦或触摸滚动时显示，默认启用占位和过渡动画。运行时可通过 `SJFUI.configure({ scrollbar: { thickness: 8 } })` 修改全局默认值，实例属性优先。
+
+```vue
+<script setup vapor lang="ts">
+import { useTemplateRef } from 'vue'
+import { SJFScrollbar, vSjfScrollbar } from 'sjf-ui'
+
+const tableDiv = useTemplateRef<HTMLDivElement>('tableDiv')
+const toTop = () => tableDiv.value?.$sjf?.scrollbar?.scrollToTop()
+const LogScrollbar = new SJFScrollbar({ thickness: 6 })
+</script>
+
+<template>
+  <div ref="tableDiv" v-sjf-scrollbar visibility="hover" thickness="8" reserve style="height: 280px">
+    <slot />
+  </div>
+  <div style="height: 200px">
+    <LogScrollbar />
+    <slot name="logs" />
+  </div>
+</template>
+```
+
+也可将实例传给 `v-sjf-scrollbar="LogScrollbar"`。每个实例同时只绑定一个元素。固定行高的虚拟列表可搭配 `useVirtualScroll(LogScrollbar)`，详见[滚动条说明](src/components/Scrollbar/design.md)。
+
 ## 内置路由器
 
 ```vue
 <script setup vapor lang="ts">
-import { Router } from 'sjf-ui'
+import { Router, SJFButton } from 'sjf-ui'
 import Home from './Home.vue'
 import Details from './Details.vue'
 
@@ -67,7 +95,7 @@ const RouterView = new Router([
 </script>
 
 <template>
-  <button type="button" @click="RouterView.push('/details')">详情</button>
+  <SJFButton @click="RouterView.push('/details')">详情</SJFButton>
   <RouterView />
 </template>
 ```

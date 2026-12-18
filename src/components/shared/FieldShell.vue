@@ -45,6 +45,6 @@ const embedded = computed(() => {
     props.labelOption?.mode ??
     form?.labelOption.value.mode ??
     'm3'
-  return mode === 'm3' || mode.includes('box')
+  return form?.cell.value || props.labelOption?.bare || form?.labelOption.value.bare || mode === 'm3' || mode.includes('box')
 })
 </script>

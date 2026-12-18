@@ -4,4 +4,6 @@ export interface SjfInputNumberProps extends SjfFieldProps {
   min?: number
   max?: number
   step?: number
+  controls?: boolean
+  allowEmpty?: boolean
 }

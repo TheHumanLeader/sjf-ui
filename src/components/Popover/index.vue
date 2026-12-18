@@ -1,6 +1,7 @@
 <template>
   <span
-    ref="anchor"
+    v-if="!props.anchor"
+    ref="trigger"
     class="sjf-control sjf-popover-trigger"
     :style="style"
     @click="clicked"
@@ -61,7 +62,8 @@ const open = useSjfValue(
   (v) => emit('update:modelValue', v),
   false,
 )
-const anchor = ref<HTMLElement | null>(null),
+const trigger = ref<HTMLElement | null>(null),
+  anchor = computed(() => props.anchor ?? trigger.value),
   panel = ref<HTMLElement | null>(null),
   id = 'sjf-popover-' + useId()
 let timer: ReturnType<typeof setTimeout> | undefined
@@ -103,6 +105,7 @@ function panelKeydown(event: KeyboardEvent) {
   focusTrigger()
 }
 function focusTrigger() {
+  if (props.anchor) return props.anchor.focus({ preventScroll: true })
   anchor.value
     ?.querySelector<HTMLElement>('button,input,a[href],[tabindex]')
     ?.focus()
@@ -129,7 +132,7 @@ watch(
       return
     await nextTick()
     if (!open.value || panel.value !== element) return
-    const first = element.querySelector<HTMLElement>(
+    const first = element.querySelector<HTMLElement>('[data-sjf-autofocus]') ?? element.querySelector<HTMLElement>(
       'button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex="0"]',
     )
     if (first) first.focus()

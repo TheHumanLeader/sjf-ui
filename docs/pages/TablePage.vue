@@ -5,16 +5,16 @@
     <p class="page-subtitle">{{ entry.description }}</p>
     <section class="workspace-grid">
       <div class="grid-toolbar">
-        <div class="mode-switch">
-          <button v-for="(label, i) in modes" :key="label" type="button" :aria-pressed="mode === i"
-            @click="mode = i">{{ label }}</button>
-        </div>
-        <form v-if="mode === 0" @submit.prevent="jump">
-          <input type="number" aria-label="目标行号" min="1" max="10000000" v-model="target" />
+        <SJFList class="mode-switch" horizontal indicator="segmented" aria-label="示例模式"
+          :model-value="mode" @update:model-value="mode = Number($event)">
+          <SJFItem v-for="(label, i) in modes" :key="label" :value="i" :title="label" />
+        </SJFList>
+        <SJFForm native v-if="mode === 0" @submit.prevent="jump">
+          <div class="jump-target"><SJFInputNumber aria-label="目标行号" :min="1" :max="total" :controls="false" :allow-empty="false" v-model="target" /></div>
           <SJFButton type="submit" variant="tonal" icon="my_location">跳转</SJFButton>
           <SJFButton variant="text" @click="jumpTo(1)">首行</SJFButton>
           <SJFButton variant="text" @click="jumpTo(total)">末行</SJFButton>
-        </form>
+        </SJFForm>
         <SJFButton variant="text" icon="width" @click="grid?.resetWidths()">重置列宽</SJFButton>
       </div>
       <SJFTable ref="grid" :key="mode" :columns="columns" :datasource="source" :rows="mode === 2 ? tree : undefined"
@@ -22,11 +22,14 @@
         name="订单清单" :height="540" :estimated-row-height="40" :block-size="80" @change="changed">
         <template #summary-progress="{ value }">{{ value == null ? '—' : '平均 ' + Number(value).toFixed(1) + '%' }}</template>
         <template #cell-code="{ value }"><span class="order-code">{{ value }}</span></template>
+        <template #edit-status="{ value, update, commit }">
+          <SJFSelect aria-label="状态" :model-value="value" :options="statuses" @change="update($event); commit()" />
+        </template>
         <template #cell-status="{ value }">
-          <span class="order-status" :class="{ done: value === '已交付', pending: value === '待确认' }">{{ value }}</span>
+          <SJFChip size="sm" class="order-status" :class="{ done: value === '已交付', pending: value === '待确认' }">{{ value }}</SJFChip>
         </template>
         <template #cell-progress="{ value }">
-          <span class="order-progress"><i><b :style="{ width: Math.max(0, Math.min(100, Number(value))) + '%' }"></b></i>{{ value }}%</span>
+          <span class="order-progress"><SJFProgress size="sm" :model-value="Number(value)" />{{ value }}%</span>
         </template>
         <template #expand="{ row }">
           <div class="order-details">
@@ -58,7 +61,28 @@
         <p><kbd>双击</kbd> 或 <kbd>F2</kbd> 编辑，也可直接键入。Enter 提交并下移，Esc 取消。拖动表头右侧调整宽度。</p>
         <p><kbd>Shift</kbd> + 方向键或鼠标拖选。支持复制、粘贴制表符分隔的数据，Ctrl + Z 撤销，Ctrl + Y 重做。</p>
       </div>
+      <p class="grid-note">双击「交付备注」可原位编辑多行文字，Shift + Enter 换行。「状态」通过编辑插槽使用下拉框。</p>
+      <div class="code-card"><pre><code>&lt;template #edit-status="{ value, update, commit }"&gt;
+  &lt;SJFSelect aria-label="状态" :model-value="value" :options="statuses"
+    @change="update($event); commit()" /&gt;
+&lt;/template&gt;</code></pre></div>
       <p class="grid-note">示例只在当前模式内保留编辑。切换数据源会清空改动。粘贴前请先加载目标区域。</p>
+    </section>
+    <section class="section">
+      <div class="section-head"><h2>插槽里的表单控件</h2>
+        <p>直接点击下表编辑，或拖动列宽。控件自动铺满单元格，行高由表格控制。</p>
+      </div>
+      <SJFTable class="slot-fields" :rows="slotRows" :columns="slotColumns" :row-height="56" :height="154"
+        :sidebar="false" :filterable="false" label="订单录入">
+        <template #cell-owner="{ row }"><SJFInput label="负责人" v-model="row.owner" /></template>
+        <template #cell-amount="{ row }"><SJFInputNumber label="金额" v-model="row.amount" /></template>
+        <template #cell-note="{ row }"><SJFTextarea label="交付备注" v-model="row.note" /></template>
+        <template #cell-status="{ row }"><SJFSelect label="状态" v-model="row.status" :options="statuses" /></template>
+      </SJFTable>
+      <div class="code-card"><pre><code>&lt;template #cell-note="{ row }"&gt;
+  &lt;SJFTextarea label="交付备注" v-model="row.note" /&gt;
+&lt;/template&gt;</code></pre></div>
+      <p class="grid-note">这里的 v-model 直接更新响应式行数据。需要由表格管理提交和撤销时，使用上面的编辑插槽。</p>
     </section>
     <section class="section">
       <div class="section-head"><h2>分块数据源</h2><p>列宽可设为像素或 auto。左右固定列空间不足时自动随内容滚动。</p></div>
@@ -77,6 +101,15 @@
 </template>
 
 <script setup vapor lang="ts">
+import SJFItem from '@/components/Item/index.vue'
+import SJFList from '@/components/List/index.vue'
+import SJFInput from '@/components/Input/index.vue'
+import SJFTextarea from '@/components/Textarea/index.vue'
+import SJFChip from '@/components/Chip/index.vue'
+import SJFProgress from '@/components/Progress/index.vue'
+import SJFInputNumber from '@/components/InputNumber/index.vue'
+import SJFSelect from '@/components/Select/index.vue'
+import SJFForm from '@/components/Form/index.vue'
 import { computed, ref, useTemplateRef, watch } from 'vue'
 import { SJFTable } from '@/components/Table/factory'
 import QueryExample from '../cps/QueryExample.vue'
@@ -100,10 +133,21 @@ function jump() { jumpTo(Math.round(Number(target.value))) }
 function changed(changes: SjfTableChange[]) { lastChange.value = '本地修改 ' + changes.length + ' 个单元格' }
 watch(mode, () => { lastChange.value = '' })
 
+const statuses = ['已交付', '进行中', '待确认'].map(value => ({ label: value, value }))
 const clients = ['云杉科技', '松石数字', '山海设计', '拾光文化', '星澜智造', '远航物流', '青藤医疗', '桥川科技']
 const cities = ['杭州', '苏州', '北京', '深圳', '上海', '成都', '南京']
 const names = ['许一宁', '周晨', '林知夏', '陈言', '徐若航']
 const notes = ['按计划发货', '到货前与收货人确认时间，分两批交付，随箱附验收清单。', '已复核', '需开具专票', '优先配送']
+const slotRows = ref([
+  { owner: '陈言', amount: 4160, note: notes[1], status: '进行中' },
+  { owner: '许一宁', amount: 7341, note: notes[0], status: '待确认' },
+])
+const slotColumns: SjfTableColumn[] = [
+  { field: 'owner', title: '负责人', width: 140 },
+  { field: 'amount', title: '金额 (元)', width: 130, align: 'right' },
+  { field: 'note', title: '交付备注', width: 270 },
+  { field: 'status', title: '状态', width: 140 },
+]
 const extras = Array.from({ length: 92 }, (_, i) => ({ field: 'm' + i, title: '指标 ' + (i + 1), width: 100, align: 'right' as const }))
 const columns = computed<SjfTableColumn[]>(() => [
   { field: 'code', title: '订单编号', pinned: 'left', width: mode.value === 2 ? 210 : 148 },
@@ -209,24 +253,15 @@ const source = {
 .grid-page { width: min(1440px, calc(100vw - var(--docs-sidebar-width) - 56px)); padding-top: 32px; }
 .grid-page .page-title { font-size: clamp(28px, 3vw, 42px); }
 .workspace-grid { margin-top: 24px; }
-.grid-toolbar, .grid-toolbar form, .mode-switch, .grid-help, .order-details {
+.grid-toolbar, .grid-toolbar form, .grid-help, .order-details {
   display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
 }
 .grid-toolbar { justify-content: space-between; margin-bottom: 14px; }
 .grid-toolbar form { margin-left: auto; }
-.grid-toolbar input {
-  width: 106px; height: 32px; text-align: center; border-radius: 5px; font-size: 13px;
-  background: var(--md-sys-color-surface-container-lowest); border: 1px solid var(--docs-border);
-}
-.grid-toolbar input:focus-visible { border-color: var(--md-sys-color-primary); }
-.mode-switch { padding: 3px; background: var(--md-sys-color-surface-container); border-radius: 8px; gap: 2px; }
-.mode-switch button { font-size: 13px; font-weight: 600; padding: 7px 13px; border-radius: 6px; }
-.mode-switch button[aria-pressed=true] {
-  color: var(--md-sys-color-primary); background: var(--md-sys-color-surface-container-lowest);
-  box-shadow: var(--sjf-shadow-sm);
-}
+.jump-target { width: 106px; }
 .grid-help, .grid-note { font-size: 12px; color: var(--md-sys-color-on-surface-variant); line-height: 1.7; }
 .grid-help { margin-top: 10px; justify-content: space-between; }
+.slot-fields { max-width: 682px; }
 .order-code { font-family: ui-monospace, Consolas, monospace; color: var(--md-sys-color-primary); }
 .order-status {
   --tone: var(--md-sys-color-primary);
@@ -237,9 +272,7 @@ const source = {
 .order-status.done { --tone: light-dark(#087459, #76dcc4); }
 .order-status.pending { --tone: light-dark(#995208, #ffbe78); }
 .order-progress { display: flex; align-items: center; justify-content: space-between; }
-.order-progress i { width: 56%; background: var(--md-sys-color-surface-container-high); }
-.order-progress b, .order-progress i { height: 5px; border-radius: 4px; display: block; }
-.order-progress b { background: var(--md-sys-color-primary); }
+.order-progress > :deep(.sjf-progress) { width: 56%; }
 .order-details { gap: 12px 28px; padding: 8px; line-height: 1.8; }
 .grid-tips { display: grid; gap: 20px; grid-template-columns: 1fr 1fr; font-size: 14px; line-height: 2; }
 .grid-tips p { margin: 0; }

@@ -18,7 +18,7 @@
 | 表单、标签、日期、时间、上传 | SJFForm、SJFLabel、SJFDatePicker、SJFTimePicker、SJFUpload |
 | 菜单、列表、树、页签、分页 | SJFDropdown 配合 SJFList 和 SJFItem、SJFTree、SJFTabs、SJFPagination |
 | 对话框、抽屉、浮层、提示 | SJFDialog、SJFDrawer、SJFPopover、SJFTooltip、SJFSnackbar |
-| 数据展示与布局 | 按职责复用 SJFTable、SJFProgress、SJFEmpty、SJFCollapse、SJFDivider、SJFSplitter 等 |
+| 数据展示与布局 | 按职责复用 SJFTable、SJFProgress、SJFEmpty、SJFCollapse、SJFDivider、SJFSplitter、SJFScrollbar 等 |
 
 ## 原生实现的边界
 

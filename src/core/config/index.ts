@@ -1,3 +1,4 @@
+import { setSjfScrollbarDefaults, type SjfScrollbarOptions } from '../../components/Scrollbar'
 import { registerSjfSize, setSjfBaseSize, type RegisterSizeOptions, type SjfSize } from '../size'
 import { setSjfTheme, type SjfThemeName } from '../theme'
 import { setSjfMotion, type SjfMotionPreference } from '../motion'
@@ -16,6 +17,7 @@ export interface SjfUIConfig {
   defaultSize?: SjfSize
   theme?: SjfThemeName
   motion?: SjfMotionPreference
+  scrollbar?: SjfScrollbarOptions
   overlay?: SjfUIOverlayConfig
 }
 
@@ -28,6 +30,8 @@ export function configureSjfUI(config: SjfUIConfig): void {
   if (config.theme !== undefined) {
     setSjfTheme(config.theme)
   }
+
+  if (config.scrollbar) setSjfScrollbarDefaults(config.scrollbar)
 
   if (config.overlay) {
     const { mount, ...overlayDefaults } = config.overlay

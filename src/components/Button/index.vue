@@ -1,9 +1,9 @@
 <template>
   <button
-    class="sjf-control sjf-button"
+    class="sjf-button"
     :class="[
       props.variant ?? 'filled',
-      { 'is-block': props.block, 'is-danger': props.danger },
+      { 'sjf-control': props.variant !== 'plain', 'is-block': props.block, 'is-danger': props.danger },
     ]"
     :style="style"
     :type="props.type ?? 'button'"
@@ -24,7 +24,7 @@ const props = withDefaults(defineProps<SjfButtonProps>(), {
 const { size, style, disabled } = useSjfControl(props)
 </script>
 <style scoped>
-.sjf-button {
+.sjf-button:not(.plain) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -37,6 +37,14 @@ const { size, style, disabled } = useSjfControl(props)
   white-space: nowrap;
   color: var(--md-sys-color-on-primary);
   background: var(--md-sys-color-primary);
+}
+:where(.sjf-button.plain) {
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  padding: 0;
+  border: 0;
 }
 .sjf-button.tonal {
   color: var(--md-sys-color-on-primary-container);
