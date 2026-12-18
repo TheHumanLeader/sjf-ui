@@ -34,6 +34,7 @@ export interface SjfOverlayOptions {
   flip?: boolean
   shift?: boolean
   matchWidth?: boolean
+  maxHeight?: number
 }
 
 export interface SjfOverlayDefaults {
@@ -207,7 +208,7 @@ export function computeSjfOverlayPosition(
     panelRect,
     mount,
     maxWidth: available.maxWidth,
-    maxHeight: available.maxHeight,
+    maxHeight: Math.min(available.maxHeight, config.maxHeight ?? Infinity),
     ...(config.matchWidth ? { minWidth: anchorRect.width } : {}),
   }
 }

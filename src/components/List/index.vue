@@ -725,6 +725,14 @@ onBeforeUnmount(() => {
   flex: none;
 }
 
+.sjf-list.is-horizontal[data-type='tabs'] > :deep(.sjf-item.is-title-only) {
+  /* Match the space above and below the centered title line. */
+  padding-inline: max(
+    var(--sjf-item-padding-y),
+    (var(--sjf-item-min-height) - var(--sjf-item-title-font-size) * var(--sjf-item-line-height)) / 2
+  );
+}
+
 .sjf-list.is-horizontal.is-bounded {
   overflow-x: auto;
   overflow-y: hidden;

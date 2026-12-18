@@ -1,4 +1,4 @@
-import type { ObjectDirective } from 'vue'
+import { watch, type ObjectDirective } from 'vue'
 import {
   applySjfOverlayPosition,
   autoUpdateSjfOverlay,
@@ -26,6 +26,20 @@ interface DirectiveState {
 }
 
 const states = new WeakMap<HTMLElement, DirectiveState>()
+
+// Vapor invokes a directive as a function and disposes its returned cleanup.
+export function vSjfOverlayAnchorVapor(el: HTMLElement, read: () => SjfOverlayAnchorDirectiveValue) {
+  const state = createState(el, read())
+  const stop = watch(read, value => {
+    state.value = value
+    syncState(el, state)
+    scheduleSjfOverlayUpdate(state.update)
+  }, { immediate: true, flush: 'post' })
+  return () => {
+    stop()
+    state.cleanup?.()
+  }
+}
 
 export const vSjfOverlayAnchor: ObjectDirective<HTMLElement, SjfOverlayAnchorDirectiveValue> = {
   mounted(el, binding) {

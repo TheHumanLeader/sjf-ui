@@ -4,6 +4,7 @@
     :class="{
       'is-active': resolvedActive,
       'has-subtitle': hasSubtitle,
+      'is-title-only': isTitleOnly,
       'is-fixed-height': list?.itemHeightMode.value === 'fixed',
     }"
     :style="rootStyle"
@@ -76,6 +77,10 @@ const resolvedActive = computed(() =>
 const itemRole = computed(() => list?.itemRole.value)
 const hasPrepend = computed(() => Boolean(slots.prepend || props.icon))
 const hasSubtitle = computed(() => Boolean(props.subtitle))
+const isTitleOnly = computed(() =>
+  Boolean(props.title) && !hasSubtitle.value && !hasPrepend.value &&
+  !slots.append && !slots.content && !slots.default,
+)
 const resolvedSize = computed(() =>
   resolveSjfSizeRecipe(effectiveSize.value, SJF_ITEM_SIZE_RECIPE),
 )
@@ -119,6 +124,7 @@ function handleClick(event: MouseEvent): void {
 
 <style scoped>
 .sjf-item {
+  --sjf-item-line-height: 1.35;
   width: var(--sjf-item-inline-size, 100%);
   min-width: 0;
   min-height: var(--sjf-item-min-height, 32px);
@@ -144,6 +150,7 @@ function handleClick(event: MouseEvent): void {
 }
 
 .sjf-item.is-fixed-height {
+  --sjf-item-line-height: 1.2;
   box-sizing: border-box;
   height: var(--sjf-item-min-height, 32px);
   padding-block: 0;
@@ -202,12 +209,9 @@ function handleClick(event: MouseEvent): void {
   row-gap: 0;
 }
 
-.sjf-item.is-fixed-height :is(.sjf-item__title, .sjf-item__subtitle) {
-  line-height: 1.2;
-}
-
 .sjf-item__title,
 .sjf-item__subtitle {
+  line-height: var(--sjf-item-line-height);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -216,13 +220,11 @@ function handleClick(event: MouseEvent): void {
 .sjf-item__title {
   font-size: var(--sjf-item-title-font-size, 12px);
   font-weight: 650;
-  line-height: 1.35;
 }
 
 .sjf-item__subtitle {
   color: color-mix(in srgb, currentColor 72%, transparent);
   font-size: var(--sjf-item-subtitle-font-size, 10px);
-  line-height: 1.35;
 }
 
 .sjf-item__append {

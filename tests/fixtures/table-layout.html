@@ -1,0 +1,58 @@
+<!-- Run npx vite tests/fixtures --config vite.docs.config.ts and open /table-layout.html. -->
+<!doctype html>
+<meta charset="utf-8">
+<title>Table layout regression</title>
+<div id="app"></div>
+<output>Running…</output>
+<script type="module">
+  import { createVaporApp } from 'vue'
+  import SJFUI from '@/sjfui'
+  import '@/styles/index.css'
+  import TableLayout from './TableLayout.vue'
+
+  createVaporApp(TableLayout).use(SJFUI).mount('#app')
+  const output = document.querySelector('output')
+  const check = (ok, description) => {
+    if (!ok) {
+      output.textContent = description
+      throw new Error(description)
+    }
+  }
+  const bounds = el => el.getBoundingClientRect()
+  const settle = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+  await document.fonts.ready
+  await settle()
+  const [table, flat, empty] = document.querySelectorAll('.sjf-table')
+  check(flat.querySelector('.grid-head').nextElementSibling === null, 'Single header')
+  check(!flat.querySelector('.rail, .movable'), 'Optional toolbar and drag')
+  check(flat.querySelector('.grid-summary [data-field="amount"]').textContent.trim() === '4,250', 'Server total')
+  check(!empty.querySelector('.grid-summary'), 'Summary is optional')
+  check(table.querySelector('.grid-summary [data-field="amount"]').textContent.trim() === '1,225', 'All local rows')
+  check(table.querySelector('.grid-head [data-field="id"]').ariaRowSpan === '3', 'Header row span')
+  const viewport = table.querySelector('.sjf-table-viewport')
+  const head = table.querySelector('.grid-head-scroll')
+  for (const offset of [0, 2000, viewport.scrollWidth]) {
+    viewport.scrollLeft = offset
+    await settle()
+    check(bounds(head).bottom === bounds(viewport).top, 'Body-only scrollbar')
+    check(head.clientWidth === viewport.clientWidth, 'Scrollbar gutter')
+    const cells = table.querySelector('.grid-line').querySelectorAll('[data-field]')
+    check(cells.length < 15, 'Column virtualization')
+    check(bounds(cells[0]).left === bounds(viewport).left, 'Pinned ID stays visible')
+    check(bounds(cells[cells.length - 1]).right === bounds(head).right, 'Pinned amount stays visible')
+    for (const cell of cells) {
+      const selector = '[data-field="' + cell.dataset.field + '"]'
+      for (const row of ['.grid-head', '.grid-summary']) {
+        const other = table.querySelector(row + ' ' + selector)
+        check(other && bounds(other).left === bounds(cell).left && bounds(other).width === bounds(cell).width,
+          'Misaligned ' + row + ' ' + cell.dataset.field)
+      }
+    }
+  }
+  table.querySelector('.rail button:last-child').click()
+  await settle()
+  const sheet = bounds(table.querySelector('.sheet'))
+  const frame = bounds(table.querySelector('.grid-frame'))
+  check(sheet.right === frame.right && sheet.bottom === frame.bottom, 'Configuration stays in table')
+  output.textContent = 'Passed'
+</script>

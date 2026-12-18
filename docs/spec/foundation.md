@@ -28,7 +28,7 @@ surface                  + on-surface
 surface-container-*      + on-surface
 ```
 
-默认主题为 Pink，预设主题还有 Starry。
+默认使用澄蓝，另有松青、紫藤、陶橙、蔷薇与星空。
 
 ## 2. 自动字体颜色
 

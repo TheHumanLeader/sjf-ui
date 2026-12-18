@@ -31,6 +31,7 @@
 - 单选时 `v-model` 为一个值；`multiple` 时为值数组。
 - 字段映射接受 key、点路径或 resolver function。
 - `type` 支持 `list`、`menu`、`tree`、`tabs`，并自动生成正确的 ARIA role。
+- `horizontal type="tabs"` 下，单行纯标题的左右留白与标题行框上下的实际留白相等。数据映射、手写 `SJFItem` 和 `SJFTabs` 共用该规则。带图标、副标题或自定义插槽的项保留原有排版。
 - `show-tree-lines` 在 `type="tree"` 时显示层级连线，默认 `false`。竖向树用 `sjf-list-tree-group` 包裹同组节点，每个 `sjf-list-tree-node` 内放一个 `SjfItem`，有下级时将下一组放在该 Item 之后。横向树可在父项和子组之间放置 `sjf-list-tree-connector`。切换连线时保留节点缩进、展开状态与选中状态。
 
 ## Active Motion

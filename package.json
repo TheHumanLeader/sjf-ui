@@ -10,10 +10,14 @@
       "types": "./dist/types/index.d.ts",
       "import": "./dist/sjf-ui.js"
     },
-    "./style.css": "./dist/style.css"
+    "./style.css": "./dist/style.css",
+    "./query": {
+      "types": "./dist/types/core/query/index.d.ts",
+      "import": "./dist/query.js"
+    }
   },
   "sideEffects": ["**/*.css"],
-  "files": ["dist", "COMPONENTS.md"],
+  "files": ["dist", "COMPONENTS.md", "docs/spec/sjf-query.md", "src/core/query/index.ts", "src/components/Table/design.md"],
   "author": {
     "name": "TheHumanLeader",
     "url": "https://omnimechera.com"

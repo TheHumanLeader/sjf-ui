@@ -404,37 +404,6 @@
               steps[step].title
             }}</output></template
           >
-          <template v-else-if="entry.name === 'Table'"
-            ><div class="showcase-table-tools">
-              <SJFInput
-                v-model="filter"
-                label="搜索成员"
-                clearable
-                :label-option="{ mode: 'vertical' }"
-              /><SJFButton
-                variant="outlined"
-                @click="tableLoading = !tableLoading"
-                >{{ tableLoading ? '加载完成' : '演示加载' }}</SJFButton
-              >
-            </div>
-            <SJFTable
-              v-model:selected="selectedRows"
-              :rows="filteredRows"
-              :columns="columns"
-              :size="demoSize"
-              row-key="id"
-              selectable
-              paginated
-              :page-size="5"
-              striped
-              :loading="tableLoading"
-              caption="项目成员"
-              ><template #cell-status="{ value }"
-                ><SJFChip :label="String(value)" /></template></SJFTable
-            ><output class="demo-result"
-              >已选行：{{ selectedRows.join(', ') || '无' }}</output
-            ></template
-          >
           <template v-else-if="entry.name === 'Descriptions'"
             ><SJFDescriptions
               :items="details"
@@ -729,7 +698,6 @@ import {
   SJFBreadcrumbs,
   SJFPagination,
   SJFSteps,
-  SJFTable,
   SJFCollapse,
   SJFEmpty,
   SJFSkeleton,
@@ -744,7 +712,6 @@ import type { ComponentEntry } from '../catalog'
 import type { SjfBuiltinSize } from '@/core/size'
 import type { SjfTone, SjfValue } from '@/components/shared/control'
 import type { SjfSelectOption } from '@/components/Select'
-import type { SjfTableColumn } from '@/components/Table'
 defineProps<{ entry: ComponentEntry }>()
 const sizes: SjfBuiltinSize[] = ['mn', 'sm', 'nm', 'md', 'lg'],
   demoSize = ref<SjfBuiltinSize>('nm'),
@@ -826,25 +793,6 @@ const page = ref(1),
     { title: '配置成员', description: '确定协作范围' },
     { title: '完成', description: '开始工作' },
   ]
-const filter = ref(''),
-  tableLoading = ref(false),
-  selectedRows = ref<SjfValue[]>([])
-const rows = Array.from({ length: 18 }, (_, i) => ({
-  id: i + 1,
-  name: ['林沐', '陈一', '周知', '许禾', '陆言', '宋青'][i % 6] + ' ' + (i + 1),
-  role: ['设计师', '工程师', '产品经理'][i % 3],
-  tasks: 18 - i,
-  status: i % 4 === 0 ? '待确认' : '进行中',
-}))
-const filteredRows = computed(() =>
-  rows.filter((r) => (r.name + ' ' + r.role).includes(filter.value)),
-)
-const columns: SjfTableColumn[] = [
-  { key: 'name', title: '成员', sortable: true },
-  { key: 'role', title: '角色', sortable: true },
-  { key: 'tasks', title: '任务数', sortable: true, align: 'right' },
-  { key: 'status', title: '状态' },
-]
 const sections = ref<SjfValue[]>(['size']),
   questions = [
     {
@@ -957,16 +905,6 @@ const lastAction = ref(''),
   color: var(--md-sys-color-on-surface-variant);
   font-size: 13px;
   line-height: 1.7;
-}
-.showcase-table-tools {
-  display: flex;
-  align-items: end;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-.showcase-table-tools > :first-child {
-  flex: 1;
-  min-width: 180px;
 }
 .showcase-stage :deep(.sjf-popover p) {
   margin-top: 0;

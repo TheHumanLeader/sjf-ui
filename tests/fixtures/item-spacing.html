@@ -20,20 +20,38 @@
     throw new Error(output.textContent)
   }
 
+  const groups = document.querySelectorAll('[role="tablist"]')
   const tabs = document.querySelectorAll('[role="tab"]')
   const items = document.querySelectorAll('[role="menuitem"]')
-  check(tabs.length, 4, 'Tabs')
+  check(groups.length, 15, 'Five sizes of Tabs, mapped List and slotted List')
+  check(tabs.length, groups.length * 5, 'Tabs')
   check(items.length, 4, 'Menu items')
   items.forEach((item, index) => {
     check(item.childElementCount, [1, 2, 2, 3][index], 'Menu item parts')
   })
-  for (const tab of tabs) {
-    tab.click()
+  const ordinary = document.querySelector('[role="option"]')
+  check(bounds(ordinary.querySelector('.sjf-item__title')).left - bounds(ordinary).left, 2, 'List inset')
+
+  function checkTab(tab, box) {
+    const title = bounds(tab.querySelector('.sjf-item__title'))
+    const icon = tab.querySelector('.sjf-item__prepend')
+    const first = icon ? bounds(icon) : title
+    const inset = first.top - box.top
+    const name = tab.dataset.size + ' ' + tab.innerText
+    check(box.bottom - first.bottom, inset, name + ' bottom')
+    check(first.left - box.left, inset, name + ' left')
+    check(box.right - title.right, inset, name + ' right')
+    if (icon) check(title.left - first.right, inset, name + ' icon gap')
+  }
+  for (const tab of tabs) checkTab(tab, bounds(tab))
+  for (let index = 0; index < 5; index++) {
+    for (const group of groups) group.querySelectorAll('[role="tab"]')[index].click()
     await new Promise(requestAnimationFrame)
     await Promise.all(document.getAnimations().map(animation => animation.finished))
-    const indicator = bounds(document.querySelector('.sjf-tabs .sjf-list__active-indicator.is-visible'))
-    const label = bounds(tab.querySelector('.sjf-item__title'))
-    check(label.left - indicator.left, indicator.right - label.right, tab.innerText)
+    for (const group of groups) {
+      const tab = group.querySelectorAll('[role="tab"]')[index]
+      checkTab(tab, bounds(group.querySelector('.sjf-list__active-indicator.is-visible')))
+    }
   }
 
   for (const item of [...tabs, ...items]) {

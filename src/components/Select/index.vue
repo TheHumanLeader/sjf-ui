@@ -11,7 +11,7 @@
         class="sjf-native"
         role="combobox"
         aria-autocomplete="list"
-        :aria-label="props.label ?? '选择选项'"
+        :aria-label="props.ariaLabel ?? props.label ?? '选择选项'"
         :aria-expanded="open"
         :aria-controls="id"
         :aria-activedescendant="
@@ -82,7 +82,7 @@
           class="sjf-control sjf-panel sjf-select-panel"
           :style="style"
           role="listbox"
-          :aria-label="props.label ?? '选项'"
+          :aria-label="props.ariaLabel ?? props.label ?? '选项'"
           :aria-multiselectable="props.multiple || undefined"
         >
           <div
@@ -170,16 +170,35 @@ const open = ref(false),
 const anchor = ref<HTMLElement | null>(null),
   panel = ref<HTMLElement | null>(null),
   input = ref<HTMLInputElement | null>(null)
-const filtered = computed(() =>
-  (props.options ?? []).filter((option) =>
-    option.label.toLocaleLowerCase().includes(query.value.toLocaleLowerCase()),
-  ),
+const filtered = computed(() => {
+  const text = query.value.trim().toLocaleLowerCase()
+  const options = props.options ?? []
+  return text ? options.filter(option =>
+    option.label.toLocaleLowerCase().includes(text) || option.keywords?.toLocaleLowerCase().includes(text),
+  ) : options
+})
+// Align with the visible field border, including the padding around the input.
+const fieldAnchor = computed(() =>
+  anchor.value?.closest<HTMLElement>('.sjf-label__m3-shell, .sjf-field:not(.is-embedded)') ?? anchor.value,
 )
-const { mount } = useSjfFloating(open, anchor, panel, close, () => ({
+const { mount } = useSjfFloating(open, fieldAnchor, panel, close, () => ({
   matchWidth: true,
+  maxHeight: Math.min(320, window.innerHeight * 0.6),
 }))
+function revealCursor() {
+  const list = panel.value
+  const option = list?.querySelector<HTMLElement>('#' + CSS.escape(id + '-' + cursor.value))
+  if (!list || !option) return
+  const bottom = option.offsetTop + option.offsetHeight
+  if (option.offsetTop < list.scrollTop) list.scrollTop = option.offsetTop
+  else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight
+}
+watch(panel, list => {
+  if (list) void nextTick(revealCursor)
+})
 watch(filtered, () => {
   cursor.value = filtered.value.findIndex((o) => !o.disabled)
+  if (open.value) void nextTick(revealCursor)
 })
 watch(disabled, (value) => {
   if (value) close()
@@ -210,7 +229,7 @@ function choose(option: SjfSelectOption) {
   input.value?.focus()
 }
 function keydown(event: KeyboardEvent) {
-  if (disabled.value || props.readonly) return
+  if (disabled.value || props.readonly || event.isComposing) return
   if (event.key === 'Tab') {
     close()
     return
@@ -253,11 +272,7 @@ function keydown(event: KeyboardEvent) {
             (at + (event.key === 'ArrowUp' ? -1 : 1) + indices.length) %
               indices.length
           ]
-  void nextTick(() =>
-    panel.value
-      ?.querySelector('#' + CSS.escape(id + '-' + cursor.value))
-      ?.scrollIntoView({ block: 'nearest' }),
-  )
+  void nextTick(revealCursor)
 }
 </script>
 <style scoped>
@@ -275,7 +290,8 @@ function keydown(event: KeyboardEvent) {
 }
 .sjf-select-panel {
   max-height: min(320px, 60vh);
-  min-width: 12rem;
+  width: max-content;
+  overscroll-behavior: contain;
 }
 .sjf-select-option {
   display: flex;

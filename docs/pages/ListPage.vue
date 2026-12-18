@@ -25,7 +25,6 @@
             item-subtitle="subtitle"
             item-icon="icon"
             item-value="id"
-            active-color="#b73e6f"
             aria-label="工作区菜单"
           />
         </div>
@@ -39,7 +38,6 @@
   item-subtitle="subtitle"
   item-icon="icon"
   item-value="id"
-  active-color="#b73e6f"
   size="nm"
   :horizontal="false"
 /&gt;</code></pre>

@@ -28,15 +28,34 @@
           <kbd>/</kbd>
         </label>
 
-        <button
-          class="theme-toggle"
-          type="button"
-          :title="currentTheme === 'pink' ? '切换到星空主题' : '切换到粉色主题'"
-          @click="toggleTheme"
-        >
-          <span class="theme-toggle__dot" aria-hidden="true"></span>
-          {{ currentTheme === 'pink' ? '粉色' : '星空' }}
-        </button>
+        <SJFDropdown menu placement="bottom-end">
+          <template #default="{ attrs }">
+            <button v-bind="attrs" class="theme-toggle theme-picker" type="button" title="切换主题">
+              <span class="theme-toggle__dot" aria-hidden="true"></span>
+              {{ SJF_THEME_PRESETS[currentTheme].label }}
+              <SJFIcon name="expand_more" size="mn" />
+            </button>
+          </template>
+          <template #content="{ closeAll }">
+            <SJFList type="menu" aria-label="选择主题" class="theme-options">
+              <SJFItem
+                v-for="preset in presets"
+                :key="preset.name"
+                :title="preset.label"
+                :active="currentTheme === preset.name"
+                @click="chooseTheme(preset.name, closeAll)"
+              >
+                <template #prepend>
+                  <span class="theme-sample" :style="{ background: preset.colors.primary }"></span>
+                </template>
+                <template #append>
+                  <SJFIcon v-if="currentTheme === preset.name" name="check" size="sm" />
+                  <small v-else>{{ preset.name }}</small>
+                </template>
+              </SJFItem>
+            </SJFList>
+          </template>
+        </SJFDropdown>
 
         <button class="theme-toggle docs-motion-toggle" type="button" aria-label="切换动画预览" @click="togglePreviewMotion">动画：{{ previewMotion === 'full' ? '完整' : previewMotion === 'system' ? '系统' : '减少' }}</button>
         <a class="icon-link" href="#/components" aria-label="组件总览">{{ componentCatalog.length }}</a>
@@ -73,10 +92,11 @@
     <main class="docs-main">
       <HomePage v-if="route === '/'" />
       <ComponentsPage v-else-if="route === '/components'" />
-      <FoundationsPage v-else-if="route === '/foundations'" />
+      <FoundationsPage v-else-if="route === '/foundations'" :theme="currentTheme" @choose="chooseTheme" />
       <IconPage v-else-if="route === '/components/icon'" />
       <ListPage v-else-if="route === '/components/list'" />
       <RouterPage v-else-if="route === '/components/router'" />
+      <TablePage v-else-if="componentEntry?.name === 'Table'" :entry="componentEntry" />
       <SplitterPage v-else-if="componentEntry?.name === 'Splitter'" :entry="componentEntry" />
       <LabelPage v-else-if="route === '/components/label'" />
       <FormPage v-else-if="route === '/components/form'" />
@@ -90,12 +110,17 @@
 <script setup vapor lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { version } from '../package.json'
-import { readStoredSjfTheme, setSjfTheme, type SjfThemeName } from '@/core/theme'
+import { readStoredSjfTheme, setSjfTheme, SJF_THEME_PRESETS, type SjfThemeName } from '@/core/theme'
+import SJFDropdown from '@/components/Dropdown/index.vue'
+import SJFList from '@/components/List/index.vue'
+import SJFItem from '@/components/Item/index.vue'
+import SJFIcon from '@/components/Icon/index.vue'
 import HomePage from './pages/HomePage.vue'
 import FoundationsPage from './pages/FoundationsPage.vue'
 import IconPage from './pages/IconPage.vue'
 import ListPage from './pages/ListPage.vue'
 import RouterPage from './pages/RouterPage.vue'
+import TablePage from './pages/TablePage.vue'
 import SplitterPage from './pages/SplitterPage.vue'
 import LabelPage from './pages/LabelPage.vue'
 import FormPage from './pages/FormPage.vue'
@@ -131,6 +156,7 @@ function togglePreviewMotion() {
   applyPreviewMotion(previewMotion.value)
 }
 const currentTheme = ref<SjfThemeName>(readStoredSjfTheme())
+const presets = Object.values(SJF_THEME_PRESETS)
 
 const filteredNavigation = computed(() => {
   const keyword = query.value.trim().toLowerCase()
@@ -148,6 +174,10 @@ const filteredNavigation = computed(() => {
 
 function readRoute(): string {
   const value = window.location.hash.slice(1)
+  if (value === '/components/data-grid') {
+    history.replaceState(history.state, '', '#/components/table')
+    return '/components/table'
+  }
   return value || '/'
 }
 
@@ -164,10 +194,10 @@ function goFirstSearchResult(): void {
   query.value = ''
 }
 
-function toggleTheme(): void {
-  const next: SjfThemeName = currentTheme.value === 'pink' ? 'starry' : 'pink'
+function chooseTheme(next: SjfThemeName, close?: () => void): void {
   currentTheme.value = next
   setSjfTheme(next)
+  close?.()
 }
 
 function focusSearch(event: KeyboardEvent): void {

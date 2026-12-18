@@ -320,7 +320,7 @@ export const componentCatalog: ComponentEntry[] = [
       {
         prop: 'options',
         type: 'SjfSelectOption[]',
-        description: 'label/value/disabled/icon',
+        description: 'label、value、disabled、icon 和可选的搜索关键词 keywords',
       },
       {
         prop: 'multiple',
@@ -330,7 +330,7 @@ export const componentCatalog: ComponentEntry[] = [
       {
         prop: 'searchable',
         type: 'boolean',
-        description: '文字过滤',
+        description: '按 label 和 keywords 搜索，不区分大小写',
       },
       {
         prop: 'clearable',
@@ -687,37 +687,49 @@ export const componentCatalog: ComponentEntry[] = [
   },
   {
     name: 'Table',
-    label: '表格',
+    label: '超级表格',
     group: '数据展示',
-    description: '客户端排序、跨页选择、分页及自定义单元格。',
-    code: '<SJFTable :rows="rows" :columns="columns" row-key="id" selectable paginated />',
+    description: '按窗口加载数据，支持多层表头、拖拽调序、列汇总、树形展开和区域编辑。',
+    code: `<SJFTable
+  ref="grid"
+  name="订单清单"
+  :columns="columns"
+  :datasource="source"
+  row-key="id"
+  row-height="auto"
+  :estimated-row-height="40"
+  editable
+  @change="saveChanges"
+>
+  <template #cell-name="{ value }">
+    <strong>{{ value }}</strong>
+  </template>
+</SJFTable>`,
     path: '/components/table',
     api: [
-      {
-        prop: 'rows',
-        type: 'Record[]',
-        description: '数据',
-      },
-      {
-        prop: 'columns',
-        type: 'SjfTableColumn[]',
-        description: '列定义',
-      },
-      {
-        prop: 'selected',
-        type: 'value[]',
-        description: '已选行键',
-      },
-      {
-        prop: 'page',
-        type: 'number',
-        description: '当前页',
-      },
-      {
-        prop: 'cell-[key]',
-        type: 'slot',
-        description: '自定义单元格',
-      },
+      { prop: 'rows / datasource', type: 'SjfTableRow[] / SjfTableSource', description: '本地数组或分块数据源。getRows 的 start 从 0 开始，end 不含。未知总数以不足一块表示结束。' },
+      { prop: 'rowKey', type: 'string', description: '默认 id。编辑和树形数据需要全局唯一、稳定的行键。' },
+      { prop: 'columns', type: 'SjfTableColumn[]', description: '用 title 和 children 嵌套表头组。叶列使用唯一 field，支持 title、width、minWidth、maxWidth、pinned、align、wrap、editable、parse、summary。' },
+      { prop: 'reorderable / column-order-change', type: 'boolean / string[]', description: '默认允许在同一固定区拖动列或整组。事件返回完整字段顺序，包含隐藏列。' },
+      { prop: '列 summary', type: 'sum | avg | min | max | count', description: '底部显示汇总行。本地统计所有根行，分块数据只统计已加载的可见行。用 #summary-字段名 自定义显示，插槽接收 value、column。' },
+      { prop: 'summary-row', type: 'SjfTableRow', description: '按字段传入整行汇总结果，优先于自动计算。适合后端全量统计。' },
+      { prop: 'sidebar / sidebarSide / name', type: 'boolean / left | right / string', description: '默认右侧显示清单、高级查询和配置。抽屉可更改侧边栏位置、列序、分组、固定位置、列宽与显隐。' },
+      { prop: 'pagination / pageSize / page-change', type: 'boolean / number / (page, pageSize)', description: '默认连续滚动。分页默认每页 50 个根行，页码从 1 开始。未知总数时使用上一页和下一页。' },
+      { prop: 'overscanRows / overscanColumns', type: 'number', description: '默认上下各预渲染 4 行，左右各预渲染 1 列。固定列与换行列单独保留。' },
+      { prop: 'striped', type: 'boolean', description: '显示隔行底色，默认关闭。' },
+      { prop: 'filterable / filter-change', type: 'boolean / SjfTableFilter[]', description: '悬停表头，点击漏斗按列值筛选。每列一个条件，条件同时满足。可在表格或单列上设置 filterable 为 false 关闭。' },
+      { prop: 'new SJFTable(options)', type: 'SjfTableOptions<T>', description: '返回可直接渲染的组件。datasource 接受数组或 SJFTableData，pagination 可传 { page, pageSize }。列可写成 label、column，支持点分路径。' },
+      { prop: 'new SJFTableData(load)', type: 'SjfPageLoader<T>', description: 'load 接收 page、pageSize、condition、signal。页码从 1 开始，返回 { rows, total } 或数组。' },
+      { prop: 'condition / condition-change', type: 'string', description: 'SJF-Query 表达式。条件和分组可逐行选择「且」或「或」，表头筛选默认以「且」连接。条件变化会回到第一页，清空后传空字符串。' },
+      { prop: 'supports / defsQuerySymbol', type: 'SjfQueryOperator[] / SjfQueryOperator', description: '列允许的查询运算符及默认值。未指定默认值时使用列表首项。空列表关闭该列查询。' },
+      { prop: 'datasource.query / datasource.filter', type: '函数', description: '分块数据源实现 query(condition) 可启用高级查询，返回筛选后的数据源。仅实现旧版 filter(filters) 时保留表头筛选。' },
+      { prop: 'rowHeight / estimatedRowHeight', type: 'number | auto / number', description: '默认自动测高，预估 36px。wrap 列在可见行中常驻，宽度 auto 按已测内容增长。' },
+      { prop: 'height / size', type: 'number | string / SjfSize', description: '表头、表体和汇总行总高默认 440px，不含底部状态栏。size 继承全局字号。' },
+      { prop: 'blockSize / cacheBlocks', type: 'number', description: '默认每块 100 行，保留 12 块，始终保留当前窗口。' },
+      { prop: 'editable / change', type: 'boolean / SjfTableChange[]', description: '开启编辑，列设置可覆盖。改动暂存在表格内，业务端监听 change 批量保存。' },
+      { prop: 'treeField / #expand', type: 'string / slot', description: '子节点数组字段与详情行插槽，可以同时使用。' },
+      { prop: '#cell-字段名', type: '{ row, value, column, index }', description: '自定义单元格。value 包含本地编辑，row 为原数据，index 为根行索引。' },
+      { prop: 'scrollToRow / resetWidths / resetColumns / refresh', type: '实例方法', description: '跳到从 0 开始的可见行索引、重置列宽、恢复默认列布局、重新加载并清空本地编辑与展开状态。' },
     ],
   },
   {

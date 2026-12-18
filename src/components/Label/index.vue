@@ -336,7 +336,7 @@ function alignToJustify(value: SjfHorizontalAlign): string {
   --sjf-label-color: var(--md-sys-color-on-surface, #1d1b20);
   --sjf-label-muted-color: var(--md-sys-color-on-surface-variant, #49454f);
   --sjf-label-border-color: var(--md-sys-color-outline-variant, #cac4d0);
-  --sjf-label-focus-color: var(--md-sys-color-primary, #b73e6f);
+  --sjf-label-focus-color: var(--md-sys-color-primary, #2558ca);
   --sjf-label-error-color: var(--md-sys-color-error, #ba1a1a);
   --sjf-label-surface: var(--md-sys-color-surface, #fff);
   --sjf-label-box-label-surface: color-mix(

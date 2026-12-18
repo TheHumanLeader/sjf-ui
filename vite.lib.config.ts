@@ -22,9 +22,12 @@ export default defineConfig({
   ],
   build: {
     lib: {
-      entry: fileURLToPath(new URL('./src/index.ts', import.meta.url)),
+      entry: {
+        'sjf-ui': fileURLToPath(new URL('./src/index.ts', import.meta.url)),
+        query: fileURLToPath(new URL('./src/core/query/index.ts', import.meta.url)),
+      },
       formats: ['es'],
-      fileName: 'sjf-ui',
+      fileName: (_, name) => name + '.js',
       cssFileName: 'style',
     },
     rolldownOptions: { external: ['vue'] },

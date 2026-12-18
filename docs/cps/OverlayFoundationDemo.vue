@@ -57,7 +57,8 @@
 <script setup vapor lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import SJFUI from '@/sjfui'
-import vSjfOverlayAnchor, {
+import {
+  vSjfOverlayAnchorVapor as vSjfOverlayAnchor,
   type SjfOverlayAnchorDirectiveValue,
 } from '@/directives/overlayAnchor'
 import {

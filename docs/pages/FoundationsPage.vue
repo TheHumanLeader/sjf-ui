@@ -6,6 +6,48 @@
       SJF-UI 默认提供 Material 3 颜色、自动前景色、Ordered Size、通用布局、Motion 与 Overlay。组件只描述语义和相对关系，不重复发明基础样式。
     </p>
 
+    <section class="section" id="themes">
+      <div class="section-head">
+        <h2>主题配色</h2>
+        <p>点击预览即可切换整站主题，浏览器会记住你的选择。</p>
+      </div>
+      <div class="theme-preset-grid">
+        <button
+          v-for="preset in presets"
+          :key="preset.name"
+          type="button"
+          class="theme-preset"
+          :aria-pressed="theme === preset.name"
+          :style="{
+            '--sample-accent': preset.colors.primary,
+            '--sample-active': preset.colors['primary-container'],
+            '--sample-paper': preset.colors['surface-container-lowest'],
+            '--sample-surface': preset.colors['surface-container-low'],
+            '--sample-stroke': preset.colors['outline-variant'],
+            '--sample-ink': preset.colors['on-surface'],
+            '--sample-extra': preset.colors.tertiary,
+          }"
+          @click="emit('choose', preset.name)"
+        >
+          <span class="theme-preview" aria-hidden="true">
+            <span class="preview-nav"><i></i><i></i><i></i><i></i></span>
+            <span class="preview-body">
+              <span class="preview-header"><i></i><i></i></span>
+              <span class="preview-chart">
+                <i v-for="(height, index) in bars" :key="index" :style="{ height: height + '%' }"></i>
+              </span>
+            </span>
+          </span>
+          <span class="theme-caption">
+            <strong>{{ preset.label }}</strong>
+            <code>{{ preset.name }}</code>
+            <SJFIcon v-if="theme === preset.name" name="check_circle" filled />
+          </span>
+        </button>
+      </div>
+      <div class="code-card theme-example"><pre><code>SJFUI.setTheme('{{ theme }}')</code></pre></div>
+    </section>
+
     <section class="section">
       <div class="section-head">
         <h2>SJFUI · Unified Configuration</h2>
@@ -15,14 +57,14 @@
         <div class="code-card foundation-code-card">
           <pre><code>app.use(SJFUI, {
   defaultSize: 'nm',
-  theme: 'pink',
+  theme: '{{ theme }}',
   overlay: {
     mount: () =&gt; '#sjf-overlay-root'
   }
 })
 
 SJFUI.setDefaultSize('nm')
-SJFUI.setTheme('pink')
+SJFUI.setTheme('{{ theme }}')
 SJFUI.setOverlayMount(() =&gt; document.querySelector('#overlay-root'))</code></pre>
         </div>
         <div class="callout">
@@ -77,27 +119,6 @@ SJFUI.setOverlayMount(() =&gt; document.querySelector('#overlay-root'))</code></
         <div class="foundation-swatch bg-error-auto pd-nm rd-nm">error · auto</div>
       </div>
 
-      <div class="theme-preset-grid">
-        <article class="theme-preset theme-preset--pink">
-          <div class="theme-preset__visual" aria-hidden="true">
-            <span></span><span></span><span></span><span></span>
-          </div>
-          <div>
-            <strong>Pink · 默认主题</strong>
-            <p>偏玫粉 / 樱粉的浅色办公主题。粉色负责强调，页面主体保持白与浅中性色。</p>
-          </div>
-        </article>
-
-        <article class="theme-preset theme-preset--starry">
-          <div class="theme-preset__visual" aria-hidden="true">
-            <span></span><span></span><span></span><span></span>
-          </div>
-          <div>
-            <strong>Starry · 星空主题</strong>
-            <p>深夜蓝 surface、星光蓝 primary、冷青 tertiary，暗色环境下仍保持办公层级。</p>
-          </div>
-        </article>
-      </div>
     </section>
 
     <section class="section">
@@ -224,7 +245,14 @@ SJFUI.setOverlayMount(() =&gt; document.querySelector('#overlay-root'))</code></
 
 <script setup vapor lang="ts">
 import { ref } from 'vue'
+import { SJF_THEME_PRESETS, type SjfThemeName } from '@/core/theme'
+import SJFIcon from '@/components/Icon/index.vue'
 import OverlayFoundationDemo from '../cps/OverlayFoundationDemo.vue'
+
+defineProps<{ theme: SjfThemeName }>()
+const emit = defineEmits<{ choose: [name: SjfThemeName] }>()
+const presets = Object.values(SJF_THEME_PRESETS)
+const bars = [32, 54, 42, 72, 56, 86, 66, 100]
 
 const motionDemoActive = ref(false)
 </script>

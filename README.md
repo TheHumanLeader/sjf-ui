@@ -1,5 +1,7 @@
 # SJF-UI
 
+表格支持通过 `new SJFTable({ columns, datasource, pagination, condition })` 创建可直接渲染的组件。查看 [Table 用法](./src/components/Table/design.md) 和 [SJF-Query v1 语法规范](./docs/spec/sjf-query.md)。前后端可从 `sjf-ui/query` 单独导入查询解析器。
+
 基于 Vue 3.6 Vapor 的办公组件库。组件共享 Material 3 语义色、有序尺寸、Form / Label 布局和 Overlay 浮层。
 
 ## 本地运行
@@ -29,7 +31,7 @@ import 'sjf-ui/style.css'
 
 createVaporApp(App).use(SJFUI, {
   defaultSize: 'nm',
-  theme: 'pink',         // pink | starry
+  theme: 'blue',         // blue | jade | violet | clay | pink | starry
   motion: 'system',      // system | full | reduced
 }).mount('#app')
 ```
@@ -82,7 +84,7 @@ const RouterView = new Router([
 
 - `size`：`mn → sm → nm → md → lg`，支持插入自定义尺寸；优先使用组件值，其次 Form，最后全局。
 - 输入类组件内建 Label，支持 required / disabled / error 和 labelOption，不需要 FormItem。
-- 选择项和树节点使用稳定且唯一的 string / number 值；Table 显式设置业务 row-key。
+- 选择项和树节点使用稳定且唯一的 string / number 值；Table 需要稳定、唯一的业务行键 row-key。
 - Dialog / Drawer 使用原生模态语义；嵌套 Select 保持在对话框的焦点和可访问范围内。
 - 库默认跟随系统减少动态效果。文档站为了展示动画默认完整模式，可在顶部切换；不会修改系统设置。
 
@@ -99,7 +101,7 @@ npm run docs:build
 
 ## 范围与边界
 
-完整名单见 [COMPONENTS.md](./COMPONENTS.md)。日期和时间选择使用浏览器原生控件；Upload 只选择/校验并返回本地文件，不自动上传；Table 提供客户端排序、选择和分页，不包含虚拟化或服务端分页协议。后端校验、持久化和网络请求由业务负责。
+完整名单见 [COMPONENTS.md](./COMPONENTS.md)。日期和时间选择使用浏览器原生控件。Upload 只选择、校验并返回本地文件，不自动上传。[Table](./src/components/Table/design.md) 支持行列虚拟化、按需加载、树形展开、区域编辑、多层表头、拖拽调序、列汇总和配置抽屉。后端校验、持久化和网络请求由业务负责。
 
 ## 设计规范
 

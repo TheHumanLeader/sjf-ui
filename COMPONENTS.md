@@ -17,7 +17,7 @@ meaningful model/interaction tests, and a production documentation build.
 
 Boundaries: DatePicker / TimePicker initially use native accessible date/time
 controls; Upload selects and validates local files and emits them, with no automatic
-network transfer. Table provides client-side sorting, selection and pagination,
-not virtualization. Back-end validation, storage and uploads belong to consumers.
+network transfer. Table virtualizes rows and columns, loads blocks on demand,
+and emits edits for persistence. Back-end validation, storage and uploads belong to consumers.
 
 See docs/verification.md for the tested interactions, automated checks and explicit limits.

@@ -264,8 +264,8 @@ defineExpose({
 }
 
 .sjf-input__control.is-focused:not(.is-embedded) {
-  border-color: var(--md-sys-color-primary, #b73e6f);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--md-sys-color-primary, #b73e6f) 12%, transparent);
+  border-color: var(--md-sys-color-primary, #2558ca);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--md-sys-color-primary, #2558ca) 12%, transparent);
 }
 
 .sjf-input__control.is-error:not(.is-embedded) {
@@ -355,8 +355,8 @@ defineExpose({
 
 .sjf-input__action:hover,
 .sjf-input__action:focus-visible {
-  background: color-mix(in srgb, var(--md-sys-color-primary, #b73e6f) 10%, transparent);
-  color: var(--md-sys-color-primary, #b73e6f);
+  background: color-mix(in srgb, var(--md-sys-color-primary, #2558ca) 10%, transparent);
+  color: var(--md-sys-color-primary, #2558ca);
 }
 
 .sjf-input__password-action {

@@ -1,4 +1,4 @@
-export type SjfThemeName = 'pink' | 'starry'
+export type SjfThemeName = 'blue' | 'jade' | 'violet' | 'clay' | 'pink' | 'starry'
 
 export const SJF_M3_COLOR_ROLES = [
   'primary',
@@ -45,46 +45,88 @@ export interface SjfThemePreset {
   colors: Record<SjfM3ColorRole, string>
 }
 
-const pink: SjfThemePreset = {
-  name: 'pink',
-  label: '粉色',
-  colorScheme: 'light',
-  colors: {
-    primary: '#B73E6F',
-    'on-primary': '#FFFFFF',
-    'primary-container': '#FFD9E5',
-    'on-primary-container': '#3D001D',
-    secondary: '#74565F',
-    'on-secondary': '#FFFFFF',
-    'secondary-container': '#FFD9E1',
-    'on-secondary-container': '#2B151B',
-    tertiary: '#80525F',
-    'on-tertiary': '#FFFFFF',
-    'tertiary-container': '#FFD9E0',
-    'on-tertiary-container': '#32101A',
-    error: '#BA1A1A',
-    'on-error': '#FFFFFF',
-    'error-container': '#FFDAD6',
-    'on-error-container': '#410002',
-    surface: '#FFF8FA',
-    'surface-dim': '#E9D6DC',
-    'surface-bright': '#FFF8FA',
-    'surface-container-lowest': '#FFFFFF',
-    'surface-container-low': '#FFF0F4',
-    'surface-container': '#F9E9EE',
-    'surface-container-high': '#F3E3E8',
-    'surface-container-highest': '#EDDDE2',
-    'on-surface': '#211A1D',
-    'on-surface-variant': '#514347',
-    outline: '#837378',
-    'outline-variant': '#D5C2C8',
-    'inverse-surface': '#362F31',
-    'inverse-on-surface': '#FCEEF2',
-    'inverse-primary': '#FFB0C9',
-    shadow: '#000000',
-    scrim: '#000000',
-  },
+const neutral = {
+  'on-primary': '#FFFFFF',
+  secondary: '#51617A',
+  'on-secondary': '#FFFFFF',
+  'secondary-container': '#E4EAF4',
+  'on-secondary-container': '#25354B',
+  'on-tertiary': '#FFFFFF',
+  'on-tertiary-container': '#183135',
+  error: '#B42336',
+  'on-error': '#FFFFFF',
+  'error-container': '#FFE2E5',
+  'on-error-container': '#650E1F',
+  surface: '#F7F9FC',
+  'surface-dim': '#DFE4EC',
+  'surface-bright': '#FFFFFF',
+  'surface-container-lowest': '#FFFFFF',
+  'surface-container-low': '#F4F6FA',
+  'surface-container': '#EDF1F7',
+  'surface-container-high': '#E6EBF3',
+  'surface-container-highest': '#DDE4EE',
+  'on-surface': '#192337',
+  'on-surface-variant': '#506079',
+  outline: '#738198',
+  'outline-variant': '#CFD8E5',
+  'inverse-surface': '#212C40',
+  'inverse-on-surface': '#EFF3FA',
+  shadow: '#000000',
+  scrim: '#000000',
 }
+
+function light(name: SjfThemeName, label: string, accents: Pick<SjfThemePreset['colors'],
+  'primary' | 'primary-container' | 'on-primary-container' | 'inverse-primary' |
+  'tertiary' | 'tertiary-container'
+> & Partial<SjfThemePreset['colors']>): SjfThemePreset {
+  return { name, label, colorScheme: 'light', colors: { ...neutral, ...accents } }
+}
+
+const blue = light('blue', '澄蓝', {
+  primary: '#2558CA', 'primary-container': '#E2EBFF',
+  'on-primary-container': '#153F99', 'inverse-primary': '#A9C5FF',
+  tertiary: '#08726D', 'tertiary-container': '#CDF3EC',
+})
+const jade = light('jade', '松青', {
+  primary: '#006D5B', 'primary-container': '#D3F2E9',
+  'on-primary-container': '#064B40', 'inverse-primary': '#86DDC5',
+  tertiary: '#396697', 'tertiary-container': '#DBEAFE',
+  surface: '#F6FAF9', 'surface-container-low': '#F1F7F5',
+  'surface-container-high': '#DEEBE6', 'surface-container-highest': '#D5E4DE',
+  'surface-dim': '#D6E3DD', secondary: '#47635A', 'secondary-container': '#DDEDE6',
+  'surface-container': '#E8F1EE', 'outline-variant': '#CADDD6',
+  'on-surface': '#172E2A', 'on-surface-variant': '#49625C',
+})
+const violet = light('violet', '紫藤', {
+  primary: '#6741BD', 'primary-container': '#EDE6FF',
+  'on-primary-container': '#43238E', 'inverse-primary': '#CEB9FF',
+  tertiary: '#336A90', 'tertiary-container': '#D9EFFB',
+  surface: '#F9F9FD', 'surface-container-low': '#F6F5FC',
+  'surface-container-high': '#E9E7F3', 'surface-container-highest': '#E2DFEF',
+  'surface-dim': '#E1DFE9', secondary: '#5D5876', 'secondary-container': '#E7E4F5',
+  'surface-container': '#EFEDF8', 'outline-variant': '#DAD6E8',
+  'on-surface': '#252238', 'on-surface-variant': '#56516D',
+})
+const clay = light('clay', '陶橙', {
+  primary: '#AF4719', 'primary-container': '#FFE7D9',
+  'on-primary-container': '#7C2C09', 'inverse-primary': '#FFBD98',
+  tertiary: '#446642', 'tertiary-container': '#DEF1D9',
+  surface: '#FAF9F6', 'surface-container-low': '#F7F5F0',
+  'surface-container-high': '#EBE7DF', 'surface-container-highest': '#E5E1D8',
+  'surface-dim': '#E5DFD4', secondary: '#695948', 'secondary-container': '#F1E7DA',
+  'surface-container': '#F0EEE7', 'outline-variant': '#DED8CD',
+  'on-surface': '#302820', 'on-surface-variant': '#625648',
+})
+const pink = light('pink', '蔷薇', {
+  primary: '#A63D68', 'primary-container': '#FBE5EE',
+  'on-primary-container': '#772344', 'inverse-primary': '#FFB0C9',
+  tertiary: '#745584', 'tertiary-container': '#F1E5F8',
+  surface: '#FAF9FB', 'surface-container-low': '#F7F5F7',
+  'surface-container-high': '#EBE6EB', 'surface-container-highest': '#E4DFE4',
+  'surface-dim': '#E6DFE5', secondary: '#695461', 'secondary-container': '#F0E5EB',
+  'surface-container': '#F1EDF1', 'outline-variant': '#DDD6DF',
+  'on-surface': '#302733', 'on-surface-variant': '#645363',
+})
 
 const starry: SjfThemePreset = {
   name: 'starry',
@@ -128,11 +170,10 @@ const starry: SjfThemePreset = {
 }
 
 export const SJF_THEME_PRESETS: Record<SjfThemeName, SjfThemePreset> = {
-  pink,
-  starry,
+  blue, jade, violet, clay, pink, starry,
 }
 
-export const SJF_DEFAULT_THEME: SjfThemeName = 'pink'
+export const SJF_DEFAULT_THEME: SjfThemeName = 'blue'
 export const SJF_THEME_STORAGE_KEY = 'sjf-ui-theme'
 
 export function getSjfContrastText(
@@ -175,7 +216,7 @@ export function applySjfTheme(name: SjfThemeName, root: HTMLElement = document.d
 export function readStoredSjfTheme(): SjfThemeName {
   if (typeof localStorage === 'undefined') return SJF_DEFAULT_THEME
   const value = localStorage.getItem(SJF_THEME_STORAGE_KEY)
-  return value === 'starry' || value === 'pink' ? value : SJF_DEFAULT_THEME
+  return value && Object.hasOwn(SJF_THEME_PRESETS, value) ? value as SjfThemeName : SJF_DEFAULT_THEME
 }
 
 export function setSjfTheme(name: SjfThemeName): void {

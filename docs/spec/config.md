@@ -10,7 +10,7 @@
 import SJFUI from 'sjf-ui'
 
 SJFUI.setDefaultSize('nm')
-SJFUI.setTheme('pink')
+SJFUI.setTheme('jade')
 SJFUI.setOverlayMount(() => '#sjf-overlay-root')
 ```
 
@@ -19,7 +19,7 @@ SJFUI.setOverlayMount(() => '#sjf-overlay-root')
 ```ts
 app.use(SJFUI, {
   defaultSize: 'nm',
-  theme: 'pink',
+  theme: 'blue',
   overlay: {
     mount: () => '#sjf-overlay-root',
     placement: 'bottom-start',
