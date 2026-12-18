@@ -117,7 +117,7 @@
 import SJFChip from '@/components/Chip/index.vue'
 import SJFInput from '@/components/Input/index.vue'
 import SJFButton from '@/components/Button/index.vue'
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { version } from '../package.json'
 import { SJF_THEME_PRESETS, type SjfThemeName } from '@/core/theme'
 import SJFDropdown from '@/components/Dropdown/index.vue'
@@ -138,7 +138,7 @@ import InputPage from './pages/InputPage.vue'
 import NotFoundPage from './pages/NotFoundPage.vue'
 import ComponentPage from './pages/ComponentPage.vue'
 import ComponentsPage from './pages/ComponentsPage.vue'
-import { componentCatalog, componentGroups } from './catalog'
+import { componentCatalog, componentGroups, matchesComponentSearch, resolveDocsRoute } from './catalog'
 import { currentTheme, previewMotion } from './preview'
 import GlobalSettings from './cps/GlobalSettings.vue'
 
@@ -174,25 +174,30 @@ const filteredNavigation = computed(() => {
   return navigation
     .map((group) => ({
       ...group,
-      items: group.items.filter((item) =>
-        `${item.label} ${item.path}`.toLowerCase().includes(keyword),
-      ),
+      items: group.items.filter((item) => {
+        const entry = componentCatalog.find(c => c.path === item.path)
+        return `${item.label} ${item.path}`.toLowerCase().includes(keyword)
+          || Boolean(entry && matchesComponentSearch(entry, keyword))
+      }),
     }))
     .filter((group) => group.items.length > 0)
 })
 
 function readRoute(): string {
-  const value = window.location.hash.slice(1)
-  if (value === '/components/data-grid') {
-    history.replaceState(history.state, '', '#/components/table')
-    return '/components/table'
-  }
-  return value || '/'
+  const { path, section } = resolveDocsRoute(window.location.hash)
+  const hash = `#${path}${section ? '#' + section : ''}`
+  if (window.location.hash && window.location.hash !== hash)
+    window.history.replaceState(window.history.state, '', hash)
+  return path
 }
 
-function syncRoute(): void {
+async function syncRoute(): Promise<void> {
   route.value = readRoute()
-  window.scrollTo({ top: 0, behavior: 'instant' })
+  await nextTick()
+  const { section } = resolveDocsRoute(window.location.hash)
+  const target = section && document.getElementById(section)
+  if (target) target.scrollIntoView({ block: 'start', behavior: 'instant' })
+  else window.scrollTo({ top: 0, behavior: 'instant' })
 }
 
 function goFirstSearchResult(): void {
@@ -217,6 +222,7 @@ function focusSearch(event: KeyboardEvent): void {
 }
 
 onMounted(() => {
+  void syncRoute()
   window.addEventListener('hashchange', syncRoute)
   window.addEventListener('keydown', focusSearch)
 })

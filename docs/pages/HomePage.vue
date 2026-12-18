@@ -42,7 +42,7 @@
         <article class="spec-card">
           <p class="page-kicker">COMPONENT LIBRARY</p>
           <h3>{{ componentCatalog.length }} 个组件 · 一套设计语言</h3>
-          <p>完整表单、单选滑动导航、数据表格以及模态反馈。组件总览可搜索用途，并直接进入交互示例。</p>
+          <p>Menu、Tree、Tabs 统一由 List / Item 组合。完整表单、数据表格、路由、分栏和滚动条等能力继续保留；组件总览可按用途搜索并进入交互示例。</p>
         </article>
       </div>
     </section>

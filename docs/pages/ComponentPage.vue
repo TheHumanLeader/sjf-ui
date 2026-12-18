@@ -323,50 +323,6 @@
               >active：{{ checked }}</output
             ></template
           >
-          <template v-else-if="entry.name === 'Tabs'"
-            ><SJFTabs v-model="tab" :items="tabItems" :size="demoSize"
-              ><template #overview
-                ><SJFDescriptions :items="details" bordered /></template
-              ><template #activity
-                ><SJFAlert title="最近更新" tone="success"
-                  >设计文件已同步，等待开发评审。</SJFAlert
-                ></template
-              ><template #settings
-                ><SJFInput
-                  v-model="projectName"
-                  label="项目名称"
-                  :label-option="{ mode: 'vertical' }" /></template></SJFTabs
-          ></template>
-          <template v-else-if="entry.name === 'Tree'"
-            ><div class="showcase-grid">
-              <div>
-                <p class="demo-label">单选 · 工作区</p>
-                <SJFTree
-                  v-model="treeActive"
-                  v-model:expanded="expanded"
-                  :nodes="treeNodes"
-                  :size="demoSize"
-                  label="项目目录"
-                />
-              </div>
-              <div>
-                <p class="demo-label">多选 · 资源范围</p>
-                <SJFTree
-                  v-model="treeMulti"
-                  v-model:expanded="multiExpanded"
-                  :nodes="treeNodes"
-                  :size="demoSize"
-                  multiple
-                  label="资源选择"
-                />
-              </div>
-            </div>
-            <output class="demo-result"
-              >单选：{{ treeActive }} · 多选：{{
-                treeMulti.join(', ') || '无'
-              }}</output
-            ></template
-          >
           <template v-else-if="entry.name === 'Breadcrumbs'"
             ><SJFBreadcrumbs
               :size="demoSize"
@@ -690,11 +646,9 @@ import {
   SJFTimePicker,
   SJFUpload,
   SJFItem,
-  SJFTabs,
   SJFDescriptions,
   SJFAlert,
   SJFInput,
-  SJFTree,
   SJFBreadcrumbs,
   SJFPagination,
   SJFSteps,
@@ -742,13 +696,6 @@ const people: SjfSelectOption[] = [
   { label: '暂不可用', value: 'disabled', disabled: true },
 ]
 const cardVariants = ['outlined', 'filled', 'elevated'] as const
-const tab = ref<SjfValue>('overview'),
-  tabItems = [
-    { label: '概览', value: 'overview', icon: 'dashboard' },
-    { label: '动态', value: 'activity', icon: 'history' },
-    { label: '设置', value: 'settings', icon: 'settings' },
-    { label: '禁用页', value: 'disabled', disabled: true },
-  ]
 const projectName = ref('SJF 组件库'),
   details = [
     { label: '项目名称', value: 'SJF 组件库', key: 'name' },
@@ -762,30 +709,6 @@ const projectName = ref('SJF 组件库'),
       span: 2,
     },
   ]
-const treeNodes = [
-  {
-    value: 'workspace',
-    label: '工作区',
-    icon: 'folder',
-    children: [
-      {
-        value: 'design',
-        label: '设计',
-        icon: 'palette',
-        children: [
-          { value: 'tokens', label: '设计变量', icon: 'tune' },
-          { value: 'components', label: '组件规范', icon: 'widgets' },
-        ],
-      },
-      { value: 'development', label: '开发', icon: 'code' },
-      { value: 'archived', label: '已归档（禁用）', disabled: true },
-    ],
-  },
-]
-const treeActive = ref<SjfValue | SjfValue[] | null>('components'),
-  treeMulti = ref<SjfValue[]>([]),
-  expanded = ref<SjfValue[]>(['workspace', 'design'])
-const multiExpanded = ref<SjfValue[]>(['workspace', 'design'])
 const page = ref(1),
   step = ref(0),
   steps = [

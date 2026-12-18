@@ -17,7 +17,6 @@
   "src/components/Switch/index.vue": {"input:checkbox":1},
   "src/components/Textarea/index.vue": {"textarea":1},
   "src/components/TimePicker/index.vue": {"input:time":1},
-  "src/components/Tree/cps/TreeNode.vue": {"div:click":1},
   "src/components/Upload/index.vue": {"input:file":1},
   "src/components/shared/ModalShell.vue": {"dialog":1}
 }

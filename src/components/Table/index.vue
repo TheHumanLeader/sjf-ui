@@ -81,7 +81,7 @@
                   <SJFForm v-if="editing?.r === line.index && editing.c === cell.index" cell :size="size"
                     class="sjf-table-editor" :content-align="cell.column.align"
                     @focusout="editorBlur" @mousedown.stop @dblclick.stop>
-                    <slot :name="'edit-' + cell.column.field" :row="line.entry.row" :column="cell.column"
+                    <slot :name="`edit-${cell.column.field}` as const" :row="line.entry.row" :column="cell.column"
                       :value="draft" :update="updateDraft" :commit="commitEditor" :cancel="cancelEditor">
                       <SJFCheckbox v-if="editing?.kind === 'checkbox'" :aria-label="cell.column.title" text=""
                         :model-value="draft === 'true'" @update:model-value="updateDraft" />
@@ -91,10 +91,10 @@
                       <SJFInput v-else :aria-label="cell.column.title" v-model="draft" autocomplete="off" />
                     </slot>
                   </SJFForm>
-                  <SJFForm v-else-if="slots['cell-' + cell.column.field]" cell :size="size"
+                  <SJFForm v-else-if="slots[`cell-${cell.column.field}`]" cell :size="size"
                     class="cell-text" :content-align="cell.column.align"
                     :data-measure-col="cell.column.width === 'auto' ? cell.index : undefined">
-                    <slot :name="'cell-' + cell.column.field" :value="value(line.entry, cell.column.field)"
+                    <slot :name="`cell-${cell.column.field}` as const" :value="value(line.entry, cell.column.field)"
                       :row="line.entry.row" :index="line.root" :column="cell.column" />
                   </SJFForm>
                   <span v-else class="cell-text" :data-measure-col="cell.column.width === 'auto' ? cell.index : undefined">
@@ -114,7 +114,7 @@
               <div v-if="cell.gap > 0" aria-hidden="true" :style="{ flex: '0 0 ' + cell.gap + 'px' }"></div>
               <div class="grid-cell" role="gridcell"
                 :data-field="cell.column.field" :class="cell.pinned" :style="cell.style" :aria-colindex="cell.index + 1">
-                <slot :name="'summary-' + cell.column.field" :value="totals[cell.column.field]" :column="cell.column">
+                <slot :name="`summary-${cell.column.field}` as const" :value="totals[cell.column.field]" :column="cell.column">
                   <span class="cell-text" :title="summaryText(cell.column, cell.index)">{{ summaryText(cell.column, cell.index) }}</span>
                 </slot>
               </div>
@@ -181,7 +181,7 @@ import SJFTextarea from '../Textarea/index.vue'
 import SJFInput from '../Input/index.vue'
 import SJFForm from '../Form/index.vue'
 import SJFButton from '../Button/index.vue'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, triggerRef, useSlots, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, triggerRef, watch } from 'vue'
 import { VirtualAxis, virtualScrollRange } from '../../core/virtual'
 import { useSjfControl } from '../shared/control'
 import SJFIcon from '../Icon/index.vue'
@@ -201,7 +201,25 @@ import type { SjfTableFilter, SjfTableKey, SjfTableRow, SjfTableProps, SjfTableC
 
 const props = withDefaults(defineProps<SjfTableProps>(), { reorderable: true, sidebar: true, filterable: true })
 const emit = defineEmits<{ change: [changes: SjfTableChange[]]; 'column-order-change': [fields: string[]]; 'page-change': [page: number, pageSize: number]; 'filter-change': [filters: SjfTableFilter[]]; 'condition-change': [condition: string] }>()
-const slots = useSlots()
+// Keep each dynamic slot family distinct in the generated public declarations.
+const slots = defineSlots<{
+  expand?: (props: { row: SjfTableRow; index: number }) => unknown
+  [name: `cell-${string}`]: undefined | ((props: {
+    row: SjfTableRow
+    index: number
+    column: SjfTableLeaf
+    value: unknown
+  }) => unknown)
+  [name: `edit-${string}`]: undefined | ((props: {
+    row: SjfTableRow
+    column: SjfTableLeaf
+    value: string
+    update: (value: unknown) => void
+    commit: () => void
+    cancel: () => void
+  }) => unknown)
+  [name: `summary-${string}`]: undefined | ((props: { column: SjfTableLeaf; value: unknown }) => unknown)
+}>()
 const { style, size } = useSjfControl(props)
 const grid = ref<HTMLElement | null>(null)
 const header = ref<HTMLElement | null>(null)

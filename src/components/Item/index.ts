@@ -9,6 +9,8 @@ export interface SjfItemProps {
   disabled?: boolean
   size?: SjfSize
   activeColor?: string
+  /** Optional @toggle listener for keyboard expansion of a tree branch. */
+  onToggle?: (expanded: boolean) => void
 }
 
 export const SJF_ITEM_SIZE_RECIPE = {

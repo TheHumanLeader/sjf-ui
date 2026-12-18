@@ -16,6 +16,7 @@
     :aria-current="ariaCurrent"
     type="button"
     @click="handleClick"
+    @keydown="handleKeydown"
   >
     <span
       v-if="hasPrepend"
@@ -57,6 +58,7 @@ const emit = defineEmits<{
   'update:active': [active: boolean]
   click: [event: MouseEvent]
   select: [active: boolean, event: MouseEvent]
+  toggle: [expanded: boolean]
 }>()
 const slots = defineSlots<{
   default?: () => unknown
@@ -119,6 +121,22 @@ function handleClick(event: MouseEvent): void {
 
   emit('update:active', active)
   emit('select', active, event)
+}
+
+function handleKeydown(event: KeyboardEvent): void {
+  if (
+    itemRole.value !== 'treeitem' || !props.onToggle || props.disabled
+    || event.defaultPrevented || event.target !== event.currentTarget
+    || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
+  ) return
+
+  const expanded = (event.currentTarget as HTMLButtonElement).getAttribute('aria-expanded')
+  const expand = event.key === 'ArrowRight' && expanded === 'false'
+  const collapse = event.key === 'ArrowLeft' && expanded === 'true'
+  if (!expand && !collapse) return
+
+  event.preventDefault()
+  emit('toggle', expand)
 }
 </script>
 

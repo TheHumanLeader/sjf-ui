@@ -45,6 +45,7 @@
       @pointerdown="cancelScroll"
       @touchstart.passive="cancelScroll"
       @keydown="handleKeydown"
+      @focusin="navigation.focusin"
     >
       <span
         v-if="!props.multiple"
@@ -126,6 +127,7 @@ import SJFIcon from '../Icon/index.vue'
 import SJFItem from '../Item/index.vue'
 import { SJF_LIST_CONTEXT_KEY } from './context'
 import { getSjfListIndicatorGeometry } from './indicator'
+import { createSjfListNavigation } from './navigation'
 import { createSjfListScroll, getSjfListWheelDelta } from './scroll'
 import {
   getSjfListItemRole,
@@ -201,6 +203,14 @@ const itemIconField = computed<SjfListItemField>(() => props.itemIcon ?? 'icon')
 const itemValueField = computed<SjfListItemField>(() => props.itemValue ?? 'value')
 const itemDisabledField = computed<SjfListItemField>(() => props.itemDisabled ?? 'disabled')
 
+const navigation = createSjfListNavigation(() => ({
+  root: listViewport.value,
+  type: resolvedType.value,
+  horizontal: Boolean(props.horizontal),
+  indicator: props.indicator,
+  multiple: props.multiple,
+}))
+
 const rootStyle = computed<CSSProperties>(() => ({
   '--sjf-list-active-color': resolvedActiveColor.value,
   ...(resolvedHeight.value ? { '--sjf-list-height': resolvedHeight.value } : {}),
@@ -228,16 +238,10 @@ function updatePagingState(): void {
   canPageForward.value = position + viewportSize < scrollSize - 1
 }
 
-function updateActiveIndicator(): void {
+function updateActiveIndicator(item: HTMLElement | undefined): void {
   const viewport = listViewport.value
   const origin = activeIndicatorOrigin.value
-  if (!viewport || !origin || props.multiple) {
-    resetActiveIndicator()
-    return
-  }
-
-  const item = viewport.querySelector<HTMLElement>('.sjf-item[data-active="true"]')
-  if (!item) {
+  if (!viewport || !origin || props.multiple || !item) {
     resetActiveIndicator()
     return
   }
@@ -296,7 +300,7 @@ function resetActiveIndicator(): void {
 
 function updateLayoutState(): void {
   updatePagingState()
-  updateActiveIndicator()
+  updateActiveIndicator(navigation.sync())
 }
 
 function scrollPage(direction: -1 | 1): void {
@@ -340,36 +344,7 @@ function cancelScroll(): void {
 
 function handleKeydown(event: KeyboardEvent): void {
   cancelScroll()
-  if (event.defaultPrevented) return
-  const menu = resolvedType.value === 'menu'
-  const switcher = props.horizontal && !props.multiple &&
-    (props.indicator === 'segmented' || props.indicator === 'underline') &&
-    (resolvedType.value === 'list' || resolvedType.value === 'tabs')
-  if (!menu && !switcher) return
-
-  const next = props.horizontal ? 'ArrowRight' : 'ArrowDown'
-  const previous = props.horizontal ? 'ArrowLeft' : 'ArrowUp'
-  if (![next, previous, 'Home', 'End'].includes(event.key)) return
-
-  const viewport = listViewport.value
-  if (!viewport) return
-  const selector = '[role="' + itemRole.value + '"]'
-  const current = (event.target as Element | null)?.closest(selector)
-  const container = '[role="' + resolvedRole.value + '"]'
-  if (current?.closest(container) !== viewport) return
-
-  const items = Array.from(viewport.querySelectorAll<HTMLElement>(
-    selector + ':not(:disabled):not([aria-disabled="true"])',
-  )).filter((item) => item.closest(container) === viewport && !item.closest('[inert]'))
-  if (items.length === 0) return
-
-  event.preventDefault()
-  const at = items.indexOf(current as HTMLElement)
-  const step = event.key === next ? 1 : -1
-  const target = event.key === 'Home' ? items[0] : event.key === 'End' ? items[items.length - 1]
-    : items[(at + step + items.length) % items.length]
-  target.focus()
-  if (switcher) target.click()
+  navigation.keydown(event)
 }
 
 function scrollDuration(input: 'page' | 'wheel'): number {
@@ -397,7 +372,7 @@ function handleWheel(event: WheelEvent): void {
 }
 
 watch(
-  () => [props.horizontal, props.height, props.multiple, effectiveSize.value, itemHeightMode.value],
+  () => [props.horizontal, props.height, props.multiple, props.type, props.indicator, effectiveSize.value, itemHeightMode.value],
   () => {
     cancelScroll()
     void nextTick(updateLayoutState)
@@ -407,7 +382,7 @@ watch(
 watch(
   currentValue,
   () => {
-    void nextTick(updateActiveIndicator)
+    void nextTick(updateLayoutState)
   },
   { deep: true },
 )
@@ -503,7 +478,10 @@ onMounted(() => {
     mutationObserver = new MutationObserver(updateLayoutState)
     mutationObserver.observe(listViewport.value, {
       attributes: true,
-      attributeFilter: ['data-active', 'data-size'],
+      attributeFilter: [
+        'data-active', 'data-size', 'aria-expanded', 'aria-hidden', 'aria-disabled',
+        'inert', 'hidden', 'disabled',
+      ],
       childList: true,
       characterData: true,
       subtree: true,

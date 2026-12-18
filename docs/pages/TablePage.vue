@@ -74,13 +74,13 @@
       </div>
       <SJFTable class="slot-fields" :rows="slotRows" :columns="slotColumns" :row-height="56" :height="154"
         :sidebar="false" :filterable="false" label="订单录入">
-        <template #cell-owner="{ row }"><SJFInput label="负责人" v-model="row.owner" /></template>
-        <template #cell-amount="{ row }"><SJFInputNumber label="金额" v-model="row.amount" /></template>
-        <template #cell-note="{ row }"><SJFTextarea label="交付备注" v-model="row.note" /></template>
-        <template #cell-status="{ row }"><SJFSelect label="状态" v-model="row.status" :options="statuses" /></template>
+        <template #cell-owner="{ index }"><SJFInput label="负责人" v-model="slotRows[index].owner" /></template>
+        <template #cell-amount="{ index }"><SJFInputNumber label="金额" v-model="slotRows[index].amount" /></template>
+        <template #cell-note="{ index }"><SJFTextarea label="交付备注" v-model="slotRows[index].note" /></template>
+        <template #cell-status="{ index }"><SJFSelect label="状态" v-model="slotRows[index].status" :options="statuses" /></template>
       </SJFTable>
-      <div class="code-card"><pre><code>&lt;template #cell-note="{ row }"&gt;
-  &lt;SJFTextarea label="交付备注" v-model="row.note" /&gt;
+      <div class="code-card"><pre><code>&lt;template #cell-note="{ index }"&gt;
+  &lt;SJFTextarea label="交付备注" v-model="slotRows[index].note" /&gt;
 &lt;/template&gt;</code></pre></div>
       <p class="grid-note">这里的 v-model 直接更新响应式行数据。需要由表格管理提交和撤销时，使用上面的编辑插槽。</p>
     </section>

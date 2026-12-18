@@ -7,7 +7,7 @@ Overlay foundations.
 - Existing: Icon, Item, List, Input, Label, Form.
 - General: Button, Badge, Avatar, Chip, Card, Divider, Space, Splitter, Scrollbar.
 - Forms: Checkbox, Radio, Switch, Textarea, InputNumber, Select, Slider, DatePicker, TimePicker, Upload.
-- Navigation: Tabs, Tree, Breadcrumbs, Pagination, Steps, Router.
+- Navigation: Breadcrumbs, Pagination, Steps, Router. Use List and Item for menus, trees and tabs.
 - Data: Table, Descriptions, Collapse, Empty, Skeleton, Progress.
 - Feedback: Alert, Popover, Tooltip, Dropdown, Dialog, Drawer, Snackbar.
 
@@ -21,3 +21,6 @@ network transfer. Table virtualizes rows and columns, loads blocks on demand,
 and emits edits for persistence. Back-end validation, storage and uploads belong to consumers.
 
 See docs/verification.md for the tested interactions, automated checks and explicit limits.
+
+The documentation catalog contains 42 entries, including Router. See the
+[List guide](src/components/List/design.md) for keyboard and selection behavior.

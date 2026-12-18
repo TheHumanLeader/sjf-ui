@@ -1,6 +1,6 @@
 {
   "name": "sjf-ui",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "办公组件库，基于 Vue 3.6 Vapor 和 Material 3。",
   "type": "module",
   "main": "./dist/sjf-ui.js",
@@ -17,7 +17,7 @@
     }
   },
   "sideEffects": ["**/*.css"],
-  "files": ["dist", "COMPONENTS.md", "docs/spec/sjf-query.md", "src/core/query/index.ts", "src/components/Table/design.md"],
+  "files": ["dist", "COMPONENTS.md", "docs/spec/sjf-query.md", "src/core/query/index.ts", "src/components/Table/design.md", "src/components/List/design.md"],
   "author": {
     "name": "TheHumanLeader",
     "url": "https://omnimechera.com"

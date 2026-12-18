@@ -41,14 +41,10 @@
 <script setup vapor lang="ts">
 import SJFInput from '@/components/Input/index.vue'
 import { computed, ref } from 'vue'
-import { componentCatalog } from '../catalog'
+import { componentCatalog, matchesComponentSearch } from '../catalog'
 const query = ref('')
 const filtered = computed(() =>
-  componentCatalog.filter((c) =>
-    (c.name + c.label + c.description)
-      .toLowerCase()
-      .includes(query.value.toLowerCase().trim()),
-  ),
+  componentCatalog.filter((entry) => matchesComponentSearch(entry, query.value)),
 )
 const groups = computed(() =>
   Array.from(new Set(filtered.value.map((c) => c.group))),

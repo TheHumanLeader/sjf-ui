@@ -7,6 +7,28 @@ export interface ComponentEntry {
   path: string
   api: { prop: string; type: string; description: string }[]
 }
+
+/** Keep old bookmarks while the three navigation patterns share List. */
+export function resolveDocsRoute(hash: string): { path: string; section: string } {
+  const [rawPath, section = ''] = hash.replace(/^#/, '').split('#')
+  const path = rawPath || '/'
+  const recipes: Record<string, string> = {
+    '/components/menu': 'list-menu',
+    '/components/tree': 'list-tree',
+    '/components/tabs': 'list-tabs',
+  }
+  if (Object.hasOwn(recipes, path)) return { path: '/components/list', section: recipes[path] }
+  return { path: path === '/components/data-grid' ? '/components/table' : path, section }
+}
+
+export function matchesComponentSearch(entry: ComponentEntry, query: string): boolean {
+  const keyword = query.trim().toLowerCase()
+  return [
+    `${entry.name} ${entry.label} ${entry.path} ${entry.description}`,
+    entry.name + entry.label + entry.description,
+  ].some(text => text.toLowerCase().includes(keyword))
+}
+
 export const componentCatalog: ComponentEntry[] = [
   {
     name: 'Button',
@@ -557,7 +579,7 @@ const off = TableScrollbar.onReachBottom(loadMore)
     name: 'List',
     label: '列表',
     group: '导航组件',
-    description: '菜单、Tree、Tabs 的基础排列与 active 动画。',
+    description: 'Menu 菜单、Tree 树形列表和 Tabs 标签页（页签）统一由 List / Item 组合，复用排列、尺寸与 active 动画。',
     code: '<SJFList :list="items" v-model="active" />',
     path: '/components/list',
     api: [
@@ -565,6 +587,11 @@ const off = TableScrollbar.onReachBottom(loadMore)
         prop: 'list',
         type: 'unknown[]',
         description: '列表数据',
+      },
+      {
+        prop: 'type',
+        type: 'list | menu | tree | tabs',
+        description: '列表语义与键盘导航模式',
       },
     ],
   },
@@ -582,6 +609,11 @@ const off = TableScrollbar.onReachBottom(loadMore)
         description: '选中状态',
       },
       {
+        prop: 'toggle',
+        type: 'event',
+        description: '树分支的键盘展开请求，参数为目标展开状态',
+      },
+      {
         prop: 'title / subtitle / icon',
         type: 'string',
         description: '内容',
@@ -590,56 +622,6 @@ const off = TableScrollbar.onReachBottom(loadMore)
         prop: 'prepend / content / append',
         type: 'slots',
         description: '自定义布局',
-      },
-    ],
-  },
-  {
-    name: 'Tabs',
-    label: '标签页',
-    group: '导航组件',
-    description: '滑动高亮、键盘导航与持续挂载的内容面板。',
-    code: '<SJFTabs v-model="tab" :items="tabs"><template #overview>概览内容</template></SJFTabs>',
-    path: '/components/tabs',
-    api: [
-      {
-        prop: 'items',
-        type: 'SjfTab[]',
-        description: 'value/label/icon/disabled',
-      },
-      {
-        prop: 'modelValue',
-        type: 'string / number',
-        description: '激活页',
-      },
-      {
-        prop: '[value]',
-        type: 'slot',
-        description: '对应内容',
-      },
-    ],
-  },
-  {
-    name: 'Tree',
-    label: '树形列表',
-    group: '导航组件',
-    description: '多级展开、单选多选与方向键操作。',
-    code: '<SJFTree v-model="active" v-model:expanded="expanded" :nodes="nodes" />',
-    path: '/components/tree',
-    api: [
-      {
-        prop: 'nodes',
-        type: 'SjfTreeNode[]',
-        description: '嵌套 children 数据',
-      },
-      {
-        prop: 'expanded',
-        type: 'value[]',
-        description: '已展开节点',
-      },
-      {
-        prop: 'multiple',
-        type: 'boolean',
-        description: '多选',
       },
     ],
   },

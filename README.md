@@ -113,6 +113,7 @@ const RouterView = new Router([
 - `size`：`mn → sm → nm → md → lg`，支持插入自定义尺寸；优先使用组件值，其次 Form，最后全局。
 - 输入类组件内建 Label，支持 required / disabled / error 和 labelOption，不需要 FormItem。
 - 选择项和树节点使用稳定且唯一的 string / number 值；Table 需要稳定、唯一的业务行键 row-key。
+- Menu、Tree、Tabs 是 List / Item 的组合用法，不再提供独立组件；层级、展开状态和标签页内容面板由外层组合管理。
 - Dialog / Drawer 使用原生模态语义；嵌套 Select 保持在对话框的焦点和可访问范围内。
 - 库默认跟随系统减少动态效果。文档站为了展示动画默认完整模式，可在顶部切换；不会修改系统设置。
 
@@ -130,6 +131,14 @@ npm run docs:build
 ## 范围与边界
 
 完整名单见 [COMPONENTS.md](./COMPONENTS.md)。日期和时间选择使用浏览器原生控件。Upload 只选择、校验并返回本地文件，不自动上传。[Table](./src/components/Table/design.md) 支持行列虚拟化、按需加载、树形展开、区域编辑、多层表头、拖拽调序、列汇总和配置抽屉。后端校验、持久化和网络请求由业务负责。
+
+### 菜单、树和标签页迁移
+
+从 0.5.0 起，`SJFTree`、`SJFTabs`、对应别名和专用类型已移除。旧的 Menu、Tree、Tabs 文档链接会直接转到 [List 示例](https://thehumanleader.github.io/sjf-ui/#/components/list)。组件用法见 [List 指南](./src/components/List/design.md)。
+
+- 菜单使用 `<SJFList type="menu">`。下拉菜单将 List 放入 `SJFDropdown` 的 `content` 插槽。
+- 树使用 `<SJFList type="tree" v-model="active">`。每个分支用 `SJFItem` 的 `@toggle` 控制展开，选中值与展开状态分开保存。
+- 页签使用 `<SJFList type="tabs" horizontal v-model="tab">`。用同一个 `tab` 值控制面板的 `v-show`，保留未提交的输入。
 
 ## 设计规范
 

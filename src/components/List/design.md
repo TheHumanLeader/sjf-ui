@@ -1,6 +1,6 @@
 # SjfList
 
-`SjfList` 提供菜单、树和横向标签页共用的排列、数据映射、选中状态与语义。
+`SJFList` 和 `SJFItem` 统一处理菜单、树和标签页的排列、数据映射、选中状态、动画和键盘焦点。
 
 ## Data driven
 
@@ -31,7 +31,7 @@
 - 单选时 `v-model` 为一个值；`multiple` 时为值数组。
 - 字段映射接受 key、点路径或 resolver function。
 - `type` 支持 `list`、`menu`、`tree`、`tabs`，并自动生成正确的 ARIA role。
-- `horizontal type="tabs"` 下，单行纯标题的左右留白与标题行框上下的实际留白相等。数据映射、手写 `SJFItem` 和 `SJFTabs` 共用该规则。带图标、副标题或自定义插槽的项保留原有排版。
+- `horizontal type="tabs"` 下，单行纯标题的左右留白与标题行框上下的实际留白相等。数据映射和手写 `SJFItem` 共用该规则。带图标、副标题或自定义插槽的项保留原有排版。
 - `show-tree-lines` 在 `type="tree"` 时显示层级连线，默认 `false`。竖向树用 `sjf-list-tree-group` 包裹同组节点，每个 `sjf-list-tree-node` 内放一个 `SjfItem`，有下级时将下一组放在该 Item 之后。横向树可在父项和子组之间放置 `sjf-list-tree-connector`。切换连线时保留节点缩进、展开状态与选中状态。
 
 ## Active Motion
@@ -88,7 +88,11 @@ Multiple Active 保持原来的 Item 级独立填充逻辑，不由 active 数�
 
 ## Composition
 
-`type="menu"` 支持方向键、Home 和 End 导航。用 `SJFDropdown menu` 包裹菜单，并把子级 Dropdown 的触发器换成 `SJFItem`，即可组合多级菜单。用 `SJFCollapse` 配合 `SJFItem` 可在列表内部展开子级。
+每个 List 的可用项共享一个 Tab 入口。方向键、Home 和 End 在当前层的可见项间移动，跳过禁用项。嵌套的 List 独立维护自己的焦点，输入框保留自己的按键处理。
+
+- 菜单使用 `type="menu"`。方向键只移动焦点，Enter 或空格确认。用 `SJFDropdown menu` 包裹菜单，并把子级 Dropdown 的触发器设为 `SJFItem`，即可组合多级菜单。用 `SJFCollapse` 配合 `SJFItem` 可在列表内部展开子级。
+- 标签页使用 `type="tabs" horizontal`。方向键、Home 和 End 同时切换单选值。Item 的 `aria-controls` 指向内容面板，面板以 `role="tabpanel"`、`aria-labelledby` 关联 Item。用 `v-show` 在切换期间保留输入状态。
+- 树使用 `type="tree"`。父项提供 `aria-expanded`，以 `aria-controls` 和 `aria-owns` 指向 `role="group"` 的子组。通过 `@toggle="open = $event"` 更新展开状态，收起时为子组设置 `inert` 和 `aria-hidden="true"`。↑ / ↓ 遍历可见节点，→ 展开或进入子级，← 收起或返回父级。Enter 和空格控制选择。鼠标展开按钮使用与该 Item 同级的 `SJFButton`，展开与选择各自独立。
 
 ```vue
 <SJFList>

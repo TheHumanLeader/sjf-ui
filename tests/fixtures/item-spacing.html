@@ -23,7 +23,7 @@
   const groups = document.querySelectorAll('[role="tablist"]')
   const tabs = document.querySelectorAll('[role="tab"]')
   const items = document.querySelectorAll('[role="menuitem"]')
-  check(groups.length, 15, 'Five sizes of Tabs, mapped List and slotted List')
+  check(groups.length, 15, 'Five sizes of controlled, mapped and fixed-height tab lists')
   check(tabs.length, groups.length * 5, 'Tabs')
   check(items.length, 4, 'Menu items')
   items.forEach((item, index) => {

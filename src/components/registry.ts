@@ -27,7 +27,6 @@ import SJFTimePicker from './TimePicker/index.vue'
 import SJFInputNumber from './InputNumber/index.vue'
 import SJFSelect from './Select/index.vue'
 import SJFUpload from './Upload/index.vue'
-import SJFTabs from './Tabs/index.vue'
 import SJFBreadcrumbs from './Breadcrumbs/index.vue'
 import SJFPagination from './Pagination/index.vue'
 import SJFSteps from './Steps/index.vue'
@@ -37,7 +36,6 @@ import SJFPopover from './Popover/index.vue'
 import SJFTooltip from './Tooltip/index.vue'
 import SJFDropdown from './Dropdown/index.vue'
 import SJFSnackbar from './Snackbar/index.vue'
-import SJFTree from './Tree/index.vue'
 import SJFDescriptions from './Descriptions/index.vue'
 import SJFCollapse from './Collapse/index.vue'
 import SJFTable from './Table/index.vue'
@@ -72,7 +70,6 @@ export {
   SJFInputNumber,
   SJFSelect,
   SJFUpload,
-  SJFTabs,
   SJFBreadcrumbs,
   SJFPagination,
   SJFSteps,
@@ -82,7 +79,6 @@ export {
   SJFTooltip,
   SJFDropdown,
   SJFSnackbar,
-  SJFTree,
   SJFDescriptions,
   SJFCollapse,
   SJFTable,
@@ -117,7 +113,6 @@ export const sjfComponents = {
   SJFInputNumber,
   SJFSelect,
   SJFUpload,
-  SJFTabs,
   SJFBreadcrumbs,
   SJFPagination,
   SJFSteps,
@@ -127,7 +122,6 @@ export const sjfComponents = {
   SJFTooltip,
   SJFDropdown,
   SJFSnackbar,
-  SJFTree,
   SJFDescriptions,
   SJFCollapse,
   SJFTable,
