@@ -1,0 +1,74 @@
+<!-- Run npx vite tests/fixtures --config vite.docs.config.ts and open /select-label.html. -->
+<!doctype html>
+<meta charset="utf-8">
+<title>Select floating label regression</title>
+<style>
+  #app { display: grid; gap: 24px; max-width: 540px; padding: 24px; }
+</style>
+<div id="app"></div>
+<output>Running…</output>
+<script type="module">
+  import { createVaporApp, nextTick } from 'vue'
+  import SJFUI from '@/sjfui'
+  import '@/styles/index.css'
+  import SelectLabel from './SelectLabel.vue'
+
+  createVaporApp(SelectLabel).use(SJFUI).mount('#app')
+  const output = document.querySelector('output')
+  const check = (ok, message) => {
+    if (ok) return
+    output.textContent = message
+    throw new Error(message)
+  }
+  const [main, search, disabled, plain, bare, vertical, override, cell, notes, count] =
+    document.querySelectorAll('#app .sjf-native')
+  const visible = input => input.matches(':placeholder-shown') &&
+    Number(getComputedStyle(input, '::placeholder').opacity) > 0
+  const floating = input => input.closest('.sjf-label').querySelector('.sjf-label__m3-caption.is-shrunk')
+  const settle = async input => {
+    await nextTick()
+    const label = input.closest('.sjf-label')
+    await Promise.all(label.getAnimations({ subtree: true }).map(animation => animation.finished))
+  }
+  const key = async (input, key) => {
+    input.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+    await nextTick()
+  }
+
+  await nextTick()
+  for (const field of [main, search, disabled, override, notes, count]) {
+    check(!visible(field), 'Resting label overlaps placeholder on ' + field.ariaLabel)
+  }
+  for (const field of [plain, bare, vertical, cell]) {
+    check(visible(field), 'Missing standalone placeholder on ' + field.ariaLabel)
+  }
+  main.focus()
+  main.click()
+  await settle(main)
+  check(visible(main) && floating(main), 'Placeholder when open')
+  await key(main, 'Escape')
+  main.blur()
+  await nextTick()
+  check(!visible(main) && !floating(main), 'Placeholder after dismissal')
+  main.focus()
+  await key(main, 'ArrowDown')
+  await key(main, 'Enter')
+  main.blur()
+  await nextTick()
+  check(main.value.includes('SQLite') && floating(main), 'Selection after blur')
+  main.closest('.sjf-select').querySelector('[aria-label="清空选择"]').click()
+  await nextTick()
+  main.blur()
+  await nextTick()
+  check(!main.value && !visible(main) && !floating(main), 'Placeholder after clear')
+  search.focus()
+  search.click()
+  await settle(search)
+  check(visible(search) && floating(search), 'Default search hint')
+  await key(search, 'Enter')
+  await key(search, 'Escape')
+  search.blur()
+  await nextTick()
+  check(search.value.includes('SQLite') && floating(search), 'Multiple selection')
+  output.textContent = 'PASS'
+</script>

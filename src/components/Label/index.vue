@@ -445,6 +445,15 @@ function alignToJustify(value: SjfHorizontalAlign): string {
   padding-block: var(--sjf-label-padding-y);
 }
 
+/* The resting caption occupies the same line as a native placeholder. */
+.sjf-label__m3-content:has(+ .sjf-label__m3-caption:not(.is-shrunk)) :deep(.sjf-native::placeholder) {
+  opacity: 0;
+}
+
+.sjf-label__m3-content:has(+ .sjf-label__m3-caption.is-shrunk) :deep(.sjf-native::placeholder) {
+  transition: opacity var(--sjf-motion-normal, 180ms) ease-in;
+}
+
 .sjf-label.is-focused .sjf-label__m3-shell {
   border-color: var(--sjf-label-focus-color);
   box-shadow: inset 0 0 0 var(--sjf-label-focus-line-width)
