@@ -1,0 +1,73 @@
+<!-- Run npx vite tests/fixtures --config vite.docs.config.ts and open /item-tree.html. -->
+<!doctype html>
+<meta charset="utf-8">
+<title>Item tree regression</title>
+<div id="app"></div>
+<output>Running…</output>
+<script type="module">
+  import { createVaporApp, nextTick } from 'vue'
+  import SJFUI from '@/sjfui'
+  import '@/styles/index.css'
+  import ItemTree from './ItemTree.vue'
+
+  const output = document.querySelector('output')
+  const check = (ok, msg) => {
+    if (ok) return
+    output.textContent = msg
+    throw new Error(msg)
+  }
+  const settle = async () => {
+    await nextTick()
+    await new Promise(requestAnimationFrame)
+  }
+  const key = async (row, key) => {
+    row.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+    await settle()
+  }
+  createVaporApp(ItemTree).use(SJFUI).mount('#app')
+  await settle()
+  const [tree, horizontal, slots] = document.querySelectorAll('[role=tree]')
+  const rows = root => root.querySelectorAll('[role=treeitem]')
+  const state = () => document.getElementById('state').textContent
+  const [root, folder, file] = rows(tree)
+  check(!document.querySelector('button.sjf-item'), 'No button row')
+  check(tree.querySelectorAll('.sjf-item__toggle').length === 2 && !file.hasAttribute('aria-expanded'), 'Only branches have toggles')
+  check(root.ariaExpanded === 'false' && root.tabIndex === 0, 'Entry point')
+  root.focus()
+  for (const node of [root, folder]) {
+    await key(node, 'ArrowRight')
+    check(node.ariaExpanded === 'true' && document.activeElement === node, 'Expand without moving')
+    await key(node, 'ArrowRight')
+    check(document.activeElement === (node === root ? folder : file), 'Enter child')
+  }
+  await key(file, 'Enter')
+  check(state().endsWith('|3/0/File'), 'Nested select payload')
+  await key(file, 'ArrowLeft')
+  check(document.activeElement === folder, 'Return to nearest parent')
+  await key(folder, 'ArrowLeft')
+  check(folder.ariaExpanded === 'false' && file.tabIndex === -1, 'Collapsed descendants leave focus order')
+  check(horizontal.querySelectorAll('.sjf-item__toggle').length === 1, 'Custom children field')
+  const [parent, disabled, child, sibling] = rows(slots)
+  const toggle = parent.querySelector('.sjf-item__toggle')
+  parent.querySelector('.sjf-item__append button').click()
+  check(!disabled.hasAttribute('tabindex'), 'Disabled item cannot receive pointer focus')
+  disabled.click()
+  await settle()
+  check(state().startsWith('sibling|true|0|1|'), 'Append controls and disabled rows do not select')
+  toggle.click()
+  await settle()
+  check(state().startsWith('sibling|false|1|1|') && document.activeElement === parent, 'Toggle focuses row without selecting')
+  await key(parent, 'ArrowDown')
+  check(document.activeElement === sibling, 'Skip collapsed subtree')
+  parent.focus()
+  await key(parent, 'ArrowRight')
+  await key(parent, 'ArrowDown')
+  check(document.activeElement === child, 'Skip disabled row')
+  await key(child, ' ')
+  check(state().startsWith('child|true|2|1|'), 'Space selects once')
+  const [plain, action] = document.querySelectorAll('#app > .sjf-item')
+  check(!plain.hasAttribute('role') && plain.tabIndex === -1, 'Plain item is static')
+  await key(action, 'Enter')
+  check(action.tabIndex === 0 && state().includes('|2|2|'), 'Standalone interactive item')
+  output.textContent = 'PASS'
+</script>

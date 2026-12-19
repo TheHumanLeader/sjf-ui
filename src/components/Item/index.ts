@@ -9,7 +9,11 @@ export interface SjfItemProps {
   disabled?: boolean
   size?: SjfSize
   activeColor?: string
-  /** Optional @toggle listener for keyboard expansion of a tree branch. */
+  /** Tree branches come from the children slot. */
+  expanded?: boolean
+  defaultExpanded?: boolean
+  onClick?: (event: MouseEvent) => void
+  onSelect?: (active: boolean, event: MouseEvent) => void
   onToggle?: (expanded: boolean) => void
 }
 

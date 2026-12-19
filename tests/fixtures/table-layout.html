@@ -91,14 +91,14 @@
       }
     }
   }
-  table.querySelector('.rail button:last-child').click()
+  table.querySelector('.rail .sjf-item:last-child').click()
   await settle()
   const sheet = bounds(table.querySelector('.sheet'))
   const frame = bounds(table.querySelector('.grid-frame'))
   check(sheet.right === frame.right && sheet.bottom === frame.bottom, 'Configuration stays in table')
   const rowHeight = table.querySelector('.sheet [aria-label="行高"]')
   const indicator = rowHeight.querySelector('.sjf-list__active-indicator')
-  const [auto, fixed] = rowHeight.querySelectorAll('button')
+  const [auto, fixed] = rowHeight.querySelectorAll('.sjf-item')
   await settle()
   check(indicator.classList.contains('is-ready') && auto.ariaSelected === 'true', 'Row height switch ready')
   const motion = document.documentElement.dataset.sjfMotion

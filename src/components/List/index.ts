@@ -18,6 +18,8 @@ export interface SjfListProps {
   itemSubtitle?: SjfListItemField
   itemIcon?: SjfListItemField
   itemValue?: SjfListItemField
+  /** Nested rows in tree mode. Defaults to children. */
+  itemChildren?: SjfListItemField
   itemDisabled?: SjfListItemField
   itemHeightMode?: SjfListItemHeightMode
   activeColor?: string

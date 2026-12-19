@@ -20,33 +20,33 @@ export function createSjfListNavigation(options: () => {
   multiple?: boolean
   indicator?: SjfListProps['indicator']
 }) {
-  let remembered: HTMLButtonElement | null = null
+  let remembered: HTMLElement | null = null
   function selectsOnFocus(): boolean {
     const { type, horizontal, multiple, indicator } = options()
     return !multiple && (type === 'tabs' || (type === 'list' && horizontal
       && (indicator === 'segmented' || indicator === 'underline')))
   }
-  function items(): HTMLButtonElement[] {
+  function items(): HTMLElement[] {
     const root = options().root
-    return root ? Array.from(root.querySelectorAll<HTMLButtonElement>('.sjf-item'))
+    return root ? Array.from(root.querySelectorAll<HTMLElement>('.sjf-item'))
       .filter(item => item.closest('.sjf-list') === root) : []
   }
-  function enabled(item: HTMLButtonElement): boolean {
-    return !item.disabled && item.getAttribute('aria-disabled') !== 'true'
+  function enabled(item: HTMLElement): boolean {
+    return !('disabled' in item && item.disabled) && item.getAttribute('aria-disabled') !== 'true'
   }
-  function visible(item: HTMLButtonElement): boolean {
+  function visible(item: HTMLElement): boolean {
     return !item.closest('[inert],[hidden],[aria-hidden="true"]')
       && item.getClientRects().length > 0 && getComputedStyle(item).visibility !== 'hidden'
   }
-  function groupFor(item: HTMLButtonElement): HTMLElement | null {
+  function groupFor(item: HTMLElement): HTMLElement | null {
     const root = options().root
     const id = item.getAttribute('aria-controls')
     const group = id ? item.ownerDocument.getElementById(id) : null
     return root && group && root.contains(group) && group.getAttribute('role') === 'group' ? group : null
   }
-  function parentFor(item: HTMLButtonElement, candidates: HTMLButtonElement[]): HTMLButtonElement | undefined {
+  function parentFor(item: HTMLElement, candidates: HTMLElement[]): HTMLElement | undefined {
     // Walk outward so a deep leaf returns to the nearest available parent.
-    const parents = new Map<HTMLElement, HTMLButtonElement>()
+    const parents = new Map<HTMLElement, HTMLElement>()
     for (const candidate of candidates) {
       const group = groupFor(candidate)
       if (group) parents.set(group, candidate)
@@ -56,7 +56,7 @@ export function createSjfListNavigation(options: () => {
       if (parent) return parent
     }
   }
-  function sync(): HTMLButtonElement | undefined {
+  function sync(): HTMLElement | undefined {
     const all = items()
     const { root } = options()
     const shown = all.filter(visible)
@@ -80,13 +80,13 @@ export function createSjfListNavigation(options: () => {
     if (displaced) target?.focus({ preventScroll: true })
     return shown.find(item => item.dataset.active === 'true')
   }
-  function focus(item: HTMLButtonElement | undefined): void {
+  function focus(item: HTMLElement | undefined): void {
     if (!item) return
     item.focus({ preventScroll: true })
     item.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' })
   }
   function focusin(event: FocusEvent): void {
-    const item = event.target as HTMLButtonElement
+    const item = event.target as HTMLElement
     if (item.closest('.sjf-list') === options().root) sync()
   }
   const availableItems = () => items().filter(item => enabled(item) && visible(item))

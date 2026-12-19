@@ -32,7 +32,7 @@
 - 字段映射接受 key、点路径或 resolver function。
 - `type` 支持 `list`、`menu`、`tree`、`tabs`，并自动生成正确的 ARIA role。
 - `horizontal type="tabs"` 下，单行纯标题的左右留白与标题行框上下的实际留白相等。数据映射和手写 `SJFItem` 共用该规则。带图标、副标题或自定义插槽的项保留原有排版。
-- `show-tree-lines` 在 `type="tree"` 时显示层级连线，默认 `false`。竖向树用 `sjf-list-tree-group` 包裹同组节点，每个 `sjf-list-tree-node` 内放一个 `SjfItem`，有下级时将下一组放在该 Item 之后。横向树可在父项和子组之间放置 `sjf-list-tree-connector`。切换连线时保留节点缩进、展开状态与选中状态。
+- `show-tree-lines` 在 `type="tree"` 时显示层级连线，默认关闭。切换连线不影响缩进、展开和选择。
 
 ## Active Motion
 
@@ -92,7 +92,24 @@ Multiple Active 保持原来的 Item 级独立填充逻辑，不由 active 数�
 
 - 菜单使用 `type="menu"`。方向键只移动焦点，Enter 或空格确认。用 `SJFDropdown menu` 包裹菜单，并把子级 Dropdown 的触发器设为 `SJFItem`，即可组合多级菜单。用 `SJFCollapse` 配合 `SJFItem` 可在列表内部展开子级。
 - 标签页使用 `type="tabs" horizontal`。方向键、Home 和 End 同时切换单选值。Item 的 `aria-controls` 指向内容面板，面板以 `role="tabpanel"`、`aria-labelledby` 关联 Item。用 `v-show` 在切换期间保留输入状态。
-- 树使用 `type="tree"`。父项提供 `aria-expanded`，以 `aria-controls` 和 `aria-owns` 指向 `role="group"` 的子组。通过 `@toggle="open = $event"` 更新展开状态，收起时为子组设置 `inert` 和 `aria-hidden="true"`。↑ / ↓ 遍历可见节点，→ 展开或进入子级，← 收起或返回父级。Enter 和空格控制选择。鼠标展开按钮使用与该 Item 同级的 `SJFButton`，展开与选择各自独立。
+- 树用 `#children` 组合下级。父项自动生成行内箭头、关联的子组和层级连线。点击行、Enter 或空格选择，点击箭头独立切换展开。↑ / ↓ 遍历可见节点，→ 展开或进入子级，← 收起或返回父级。
+
+```vue
+<SJFList v-model="active" type="tree" show-tree-lines>
+  <SJFItem value="src" title="src" default-expanded>
+    <template #children>
+      <SJFItem value="index" title="index.ts" />
+    </template>
+  </SJFItem>
+</SJFList>
+```
+
+数据模式自动递归读取非空的 `children` 数组。可用 `item-children` 指定字段路径或取值函数，`item-value` 应在整棵树中唯一。选择事件中的 index 为节点在同级中的位置。自定义 `#item` 时由插槽提供整行和下级结构。
+
+```vue
+<SJFList type="tree" item-value="id"
+  :list="[{ id: 1, title: 'src', children: [{ id: 2, title: 'index.ts' }] }]" />
+```
 
 ```vue
 <SJFList>

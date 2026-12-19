@@ -65,11 +65,12 @@
       ></div>
 
       <slot v-if="slots.default" />
+      <TreeItems v-else-if="mappedTree" :nodes="mappedTree.nodes" />
 
       <template v-else>
         <template
           v-for="(item, index) in resolvedList"
-          :key="getRenderKey(item, index)"
+          :key="renderKey(getItemValue(item, index), index)"
         >
           <slot
             name="item"
@@ -125,6 +126,7 @@ import { getSjfSizeValue, useSjfBaseSize } from '../../core/size'
 import { prefersSjfReducedMotion } from '../../core/motion'
 import SJFIcon from '../Icon/index.vue'
 import SJFItem from '../Item/index.vue'
+import TreeItems, { type TreeItem } from './TreeItems.vue'
 import { SJF_LIST_CONTEXT_KEY } from './context'
 import { getSjfListIndicatorGeometry } from './indicator'
 import { createSjfListNavigation } from './navigation'
@@ -426,6 +428,11 @@ function select(value: unknown): boolean {
   if (props.modelValue === undefined) uncontrolledValue.value = next
   emit('update:modelValue', next)
 
+  if (mappedTree.value) {
+    emit('select', { value, active, ...mappedTree.value.positions.get(value) })
+    return active
+  }
+
   const index = resolvedList.value.findIndex((item, itemIndex) =>
     Object.is(getItemValue(item, itemIndex), value),
   )
@@ -437,8 +444,32 @@ function select(value: unknown): boolean {
   return active
 }
 
-function getItemValue(item: unknown, index: number): unknown {
-  return resolveSjfListItemField(item, itemValueField.value, index) ?? index
+// A custom #item slot owns its complete row, including any #children.
+const mappedTree = computed(() => {
+  if (resolvedType.value !== 'tree' || slots.default || slots.item) return
+  const positions = new Map<unknown, { item: unknown; index: number }>()
+  function mapLevel(items: readonly unknown[], parent = ''): TreeItem[] {
+    return items.map((item, index) => {
+      const path = parent ? parent + '.' + index : String(index)
+      const value = getItemValue(item, index, parent ? path : index)
+      const children = resolveSjfListItemField(item, props.itemChildren ?? 'children', index)
+      positions.set(value, { item, index })
+      return {
+        key: renderKey(value, index),
+        value,
+        title: getItemText(item, itemTitleField.value, index),
+        subtitle: getItemText(item, itemSubtitleField.value, index),
+        icon: getItemText(item, itemIconField.value, index),
+        disabled: getItemDisabled(item, index),
+        children: Array.isArray(children) && children.length ? mapLevel(children, path) : undefined,
+      }
+    })
+  }
+  return { nodes: mapLevel(resolvedList.value), positions }
+})
+
+function getItemValue(item: unknown, index: number, fallback: number | string = index): unknown {
+  return resolveSjfListItemField(item, itemValueField.value, index) ?? fallback
 }
 
 function getItemText(item: unknown, field: SjfListItemField, index: number): string | undefined {
@@ -450,8 +481,7 @@ function getItemDisabled(item: unknown, index: number): boolean {
   return Boolean(resolveSjfListItemField(item, itemDisabledField.value, index))
 }
 
-function getRenderKey(item: unknown, index: number): string | number | symbol {
-  const value = getItemValue(item, index)
+function renderKey(value: unknown, index: number): string | number | symbol {
   return typeof value === 'string' || typeof value === 'number' || typeof value === 'symbol'
     ? value
     : index
@@ -545,7 +575,7 @@ onBeforeUnmount(() => {
   gap: 2px;
 }
 
-.sjf-list[data-type='tree']:not(.is-horizontal) :deep(.sjf-list-tree-node) {
+.sjf-list[data-type='tree']:not(.is-horizontal) :deep(.sjf-list-tree-group > .sjf-list-tree-node) {
   --sjf-list-tree-branch-start: min(
     var(--sjf-list-tree-line-start),
     calc(var(--sjf-list-tree-indent) - 4px)
@@ -555,11 +585,11 @@ onBeforeUnmount(() => {
   grid-template-columns: var(--sjf-list-tree-indent) minmax(0, 1fr);
 }
 
-.sjf-list[data-type='tree']:not(.is-horizontal) :deep(.sjf-list-tree-node > *) {
+.sjf-list[data-type='tree']:not(.is-horizontal) :deep(.sjf-list-tree-group > .sjf-list-tree-node > *) {
   grid-column: 2;
 }
 
-.sjf-list[data-type='tree']:not(.is-horizontal) :deep(.sjf-list-tree-node::before) {
+.sjf-list[data-type='tree']:not(.is-horizontal) :deep(.sjf-list-tree-group > .sjf-list-tree-node::before) {
   content: '';
   grid-area: 1 / 1;
   align-self: start;
@@ -570,18 +600,38 @@ onBeforeUnmount(() => {
   pointer-events: none;
 }
 
-.sjf-list[data-type='tree']:not(.is-horizontal) :deep(.sjf-list-tree-node:last-child::before) {
+.sjf-list[data-type='tree']:not(.is-horizontal) :deep(.sjf-list-tree-group > .sjf-list-tree-node:last-child::before) {
   border-inline-start: 1px solid var(--sjf-list-tree-line);
   border-end-start-radius: 4px;
 }
 
-.sjf-list[data-type='tree']:not(.is-horizontal) :deep(.sjf-list-tree-node:not(:last-child)::after) {
+.sjf-list[data-type='tree']:not(.is-horizontal) :deep(.sjf-list-tree-group > .sjf-list-tree-node:not(:last-child)::after) {
   content: '';
   position: absolute;
   inset-block: 0 -2px;
   inset-inline-start: var(--sjf-list-tree-branch-start);
   border-inline-start: 1px solid var(--sjf-list-tree-line);
   pointer-events: none;
+}
+
+.sjf-list[data-type='tree']:not(.is-horizontal) :deep(.sjf-list-tree-connector) {
+  display: none;
+}
+
+.sjf-list[data-type='tree'].is-horizontal :deep(.sjf-list-tree-node),
+.sjf-list[data-type='tree'].is-horizontal :deep(.sjf-list-tree-group) {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.sjf-list[data-type='tree'].is-horizontal :deep(.sjf-item-branch) {
+  grid-template-rows: auto;
+  grid-template-columns: 1fr;
+}
+
+.sjf-list[data-type='tree'].is-horizontal :deep(.sjf-item-branch[inert]) {
+  grid-template-columns: 0fr;
 }
 
 .sjf-list[data-type='tree'].is-horizontal :deep(.sjf-list-tree-connector) {

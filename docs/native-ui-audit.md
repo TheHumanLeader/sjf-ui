@@ -14,7 +14,8 @@
 
 | 文件或组件 | 数量 | 浏览器职责 |
 | --- | ---: | --- |
-| Button、Item | 2 | 原生按钮的焦点、禁用与键盘激活 |
+| Button | 1 | 原生按钮的焦点、禁用与键盘激活 |
+| Item | 1 | 行根节点按 List 类型提供角色和焦点，支持独立的行内操作，回归键盘选择与树展开 |
 | Input、InputNumber、Textarea、DatePicker、TimePicker、Checkbox、Radio、Switch、Slider、Upload | 10 | 控件自身的输入、选择和文件访问 |
 | Select | 4 | 组合框输入、表单隐藏值、列表框和选项角色 |
 | Form、Progress、shared/ModalShell | 3 | 原生提交、进度语义、模态焦点和顶层弹窗 |

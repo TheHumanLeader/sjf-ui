@@ -527,7 +527,7 @@ function selected(r: number, c: number) {
   const s = selection.value
   return !!s && r >= s.top && r <= s.bottom && c >= s.left && c <= s.right
 }
-const interactive = 'button,input,select,textarea,a,.sjf-form--cell .sjf-label'
+const interactive = 'button,input,select,textarea,a,.sjf-item[role],.sjf-form--cell .sjf-label'
 function pick(event: MouseEvent, r: number, c: number) {
   if (event.button !== 0 || (event.target as Element).closest(interactive)) return
   event.preventDefault()

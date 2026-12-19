@@ -406,7 +406,7 @@
     <section id="list-tree" class="section list-recipe">
       <div class="section-head">
         <h2>Tree · Composition</h2>
-        <p>一层 SJFList 共享 active，SJFItem 和 role="group" 表达嵌套。↑ / ↓ 遍历可见节点，→ 展开 / 进入，← 收起 / 返回父节点。行负责选择，箭头与 @toggle 只展开收起。</p>
+        <p>把子项放进 SJFItem 的 #children，父项自动显示展开箭头。↑ / ↓ 遍历可见节点，→ 展开 / 进入，← 收起 / 返回父节点。点击行选中，点击箭头只切换展开状态。</p>
       </div>
 
       <div class="hero-actions list-size-actions">
@@ -439,105 +439,19 @@
             :show-tree-lines="showTreeLines"
             aria-label="项目文件树"
           >
-            <div class="tree-row" role="none">
-              <SJFItem
-                id="list-tree-src-node"
-                class="tree-parent-item"
-                value="src"
-                title="src"
-                icon="folder"
-                aria-level="1"
-                aria-posinset="1"
-                aria-setsize="2"
-                aria-controls="list-tree-src"
-                aria-owns="list-tree-src"
-                :aria-expanded="treeOpen"
-                @toggle="treeOpen = $event"
-              />
-              <SJFButton
-                class="tree-toggle"
-                variant="plain"
-                size="sm"
-                tabindex="-1"
-                :aria-label="treeOpen ? '收起 src' : '展开 src'"
-                aria-controls="list-tree-src"
-                :aria-expanded="treeOpen"
-                @click="toggleTreeBranch('src')"
-              >
-                <span class="tree-chevron" :class="{ 'is-open': treeOpen }">
-                  <SJFIcon name="chevron_right" size="sm" />
-                </span>
-              </SJFButton>
-            </div>
-
-            <div
-              id="list-tree-src"
-              class="tree-branch"
-              :class="{ 'is-open': treeOpen }"
-              :aria-hidden="treeOpen ? undefined : 'true'"
-              :inert="!treeOpen"
-              role="group"
-            >
-              <div class="tree-children sjf-list-tree-group">
-                <div class="sjf-list-tree-node">
-                  <div class="tree-row" role="none">
-                    <SJFItem
-                      id="list-tree-components-node"
-                      class="tree-parent-item"
-                      value="components"
-                      title="components"
-                      icon="folder_open"
-                      aria-level="2"
-                      aria-posinset="1"
-                      aria-setsize="2"
-                      aria-controls="list-tree-components"
-                      aria-owns="list-tree-components"
-                      :aria-expanded="treeComponentsOpen"
-                      @toggle="treeComponentsOpen = $event"
-                    />
-                    <SJFButton
-                      class="tree-toggle"
-                      variant="plain"
-                      size="sm"
-                      tabindex="-1"
-                      :aria-label="treeComponentsOpen ? '收起 components' : '展开 components'"
-                      aria-controls="list-tree-components"
-                      :aria-expanded="treeComponentsOpen"
-                      @click="toggleTreeBranch('components')"
-                    >
-                      <span class="tree-chevron" :class="{ 'is-open': treeComponentsOpen }">
-                        <SJFIcon name="chevron_right" size="sm" />
-                      </span>
-                    </SJFButton>
-                  </div>
-                  <div
-                    id="list-tree-components"
-                    class="tree-branch"
-                    :class="{ 'is-open': treeComponentsOpen }"
-                    :aria-hidden="treeComponentsOpen ? undefined : 'true'"
-                    :inert="!treeComponentsOpen"
-                    role="group"
-                  >
-                    <div class="tree-children sjf-list-tree-group">
-                      <div class="sjf-list-tree-node">
-                        <SJFItem value="list" title="List" subtitle="index.vue" icon="description" aria-level="3" aria-posinset="1" aria-setsize="3" />
-                      </div>
-                      <div class="sjf-list-tree-node">
-                        <SJFItem value="item" title="Item" subtitle="index.vue" icon="description" aria-level="3" aria-posinset="2" aria-setsize="3" />
-                      </div>
-                      <div class="sjf-list-tree-node">
-                        <SJFItem value="private" title="Private" subtitle="无访问权限" icon="lock" disabled aria-level="3" aria-posinset="3" aria-setsize="3" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="sjf-list-tree-node">
-                  <SJFItem value="index" title="index.ts" icon="description" aria-level="2" aria-posinset="2" aria-setsize="2" />
-                </div>
-              </div>
-            </div>
-
-            <SJFItem value="docs" title="docs" icon="folder" aria-level="1" aria-posinset="2" aria-setsize="2" />
+            <SJFItem value="src" title="src" icon="folder" default-expanded>
+              <template #children>
+                <SJFItem value="components" title="components" icon="folder_open" default-expanded>
+                  <template #children>
+                    <SJFItem value="list" title="List" subtitle="index.vue" icon="description" />
+                    <SJFItem value="item" title="Item" subtitle="index.vue" icon="description" />
+                    <SJFItem value="private" title="Private" subtitle="无访问权限" icon="lock" disabled />
+                  </template>
+                </SJFItem>
+                <SJFItem value="index" title="index.ts" icon="description" />
+              </template>
+            </SJFItem>
+            <SJFItem value="docs" title="docs" icon="folder" />
           </SJFList>
         </div>
       </article>
@@ -545,66 +459,15 @@
       <div class="code-card">
         <pre><code>&lt;!-- multiple 时 active 使用数组；展开状态独立管理。 --&gt;
 &lt;SJFList v-model="active" type="tree" :multiple="multiple" show-tree-lines&gt;
-  &lt;div class="tree-row" role="none"&gt;
-    &lt;SJFItem id="src-node" value="src" title="src" aria-level="1"
-      class="tree-parent-item" :aria-expanded="open"
-      aria-controls="src-children" aria-owns="src-children"
-      @toggle="open = $event" /&gt;
-    &lt;!-- 同级按钮避免 button 嵌套；树行的左右键提供同等操作。 --&gt;
-    &lt;SJFButton class="tree-toggle" variant="plain" size="sm" tabindex="-1"
-      :aria-label="open ? '收起 src' : '展开 src'"
-      :aria-expanded="open" aria-controls="src-children"
-      @click="toggleSrc"&gt;
-      &lt;SJFIcon :name="open ? 'expand_more' : 'chevron_right'" size="sm" /&gt;
-    &lt;/SJFButton&gt;
-  &lt;/div&gt;
-
-  &lt;div
-    id="src-children"
-    class="tree-branch"
-    :class="{ 'is-open': open }"
-    :inert="!open"
-    :aria-hidden="open ? undefined : 'true'"
-    role="group"
-  &gt;
-    &lt;div class="tree-children sjf-list-tree-group"&gt;
-      &lt;div class="sjf-list-tree-node"&gt;
-        &lt;SJFItem value="components" title="components" aria-level="2" /&gt;
-      &lt;/div&gt;
-    &lt;/div&gt;
-  &lt;/div&gt;
-&lt;/SJFList&gt;
-
-// 鼠标只切换展开，完成后把焦点交还给对应树行。
-function toggleSrc() {
-  open.value = !open.value
-  nextTick(() =&gt; document.getElementById('src-node')?.focus({ preventScroll: true }))
-}</code></pre>
+  &lt;SJFItem value="src" title="src" icon="folder" default-expanded&gt;
+    &lt;template #children&gt;
+      &lt;SJFItem value="index" title="index.ts" icon="description" /&gt;
+    &lt;/template&gt;
+  &lt;/SJFItem&gt;
+  &lt;SJFItem value="docs" title="docs" icon="folder" /&gt;
+&lt;/SJFList&gt;</code></pre>
       </div>
-      <p class="list-recipe-note">分组与父节点通过 aria-controls / aria-owns 关联。收起时保留节点和选择，用 inert 阻止隐藏节点聚焦；SJFButton 展开按钮与 SJFItem 同级，点击不会改变 active。</p>
-      <div class="code-card">
-        <pre><code>/* 组合层只负责布局和展开；基础控件的状态仍由 SJF 组件处理。 */
-.tree-row {
-  display: flex;
-  align-items: center;
-  gap: var(--sjf-gap-sm);
-}
-.tree-parent-item { flex: 1 1 auto; min-width: 0; }
-.tree-toggle {
-  flex: none;
-  display: grid;
-  place-items: center;
-  inline-size: var(--sjf-control-h-sm);
-  block-size: var(--sjf-control-h-sm);
-}
-.tree-branch {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows var(--sjf-motion-slow) var(--sjf-motion-ease-standard);
-}
-.tree-branch.is-open { grid-template-rows: 1fr; }
-.tree-children { min-height: 0; overflow: hidden; }</code></pre>
-      </div>
+      <p class="list-recipe-note">用 default-expanded 设置初始展开状态。收起时保留子项和选择，隐藏的节点会自动跳过。</p>
     </section>
 
     <section class="section">
@@ -627,68 +490,25 @@ function toggleSrc() {
             :show-tree-lines="showTreeLines"
             aria-label="横向组件树"
           >
-            <div class="tree-row" role="none">
-              <SJFItem
-                id="list-horizontal-tree-components-node"
-                class="tree-parent-item"
-                value="components"
-                title="components"
-                icon="account_tree"
-                aria-level="1"
-                aria-controls="list-horizontal-tree-components"
-                aria-owns="list-horizontal-tree-components"
-                :aria-expanded="horizontalTreeOpen"
-                @toggle="horizontalTreeOpen = $event"
-              />
-              <SJFButton
-                class="tree-toggle"
-                variant="plain"
-                size="sm"
-                tabindex="-1"
-                :aria-label="horizontalTreeOpen ? '收起横向 components' : '展开横向 components'"
-                aria-controls="list-horizontal-tree-components"
-                :aria-expanded="horizontalTreeOpen"
-                @click="toggleTreeBranch('horizontal')"
-              >
-                <span class="tree-chevron" :class="{ 'is-open': horizontalTreeOpen }">
-                  <SJFIcon name="chevron_right" size="sm" />
-                </span>
-              </SJFButton>
-            </div>
-
-            <div
-              id="list-horizontal-tree-components"
-              class="horizontal-tree-branch"
-              :class="{ 'is-open': horizontalTreeOpen }"
-              :aria-hidden="horizontalTreeOpen ? undefined : 'true'"
-              :inert="!horizontalTreeOpen"
-              role="group"
-            >
-              <div class="horizontal-tree-children">
-                <span class="sjf-list-tree-connector" aria-hidden="true" />
-                <SJFItem value="icon" title="Icon" icon="category" aria-level="2" aria-posinset="1" aria-setsize="3" />
-                <SJFItem value="list" title="List" icon="view_list" aria-level="2" aria-posinset="2" aria-setsize="3" />
-                <SJFItem value="item" title="Item" icon="view_agenda" aria-level="2" aria-posinset="3" aria-setsize="3" />
-              </div>
-            </div>
+            <SJFItem v-model:expanded="horizontalTreeOpen" value="components" title="components" icon="account_tree">
+              <template #children>
+                <SJFItem value="icon" title="Icon" icon="category" />
+                <SJFItem value="list" title="List" icon="view_list" />
+                <SJFItem value="item" title="Item" icon="view_agenda" />
+              </template>
+            </SJFItem>
           </SJFList>
         </div>
       </article>
 
       <div class="code-card">
         <pre><code>&lt;SJFList v-model="active" type="tree" horizontal show-tree-lines&gt;
-  &lt;!-- 父行和同级展开按钮沿用上方组合，键盘通过 @toggle 控制。 --&gt;
-  &lt;SJFItem value="components" title="components" :aria-expanded="open"
-    aria-level="1" aria-controls="horizontal-children" aria-owns="horizontal-children"
-    @toggle="open = $event" /&gt;
-  &lt;div id="horizontal-children" role="group" class="horizontal-tree-branch"
-    :class="{ 'is-open': open }" :inert="!open" :aria-hidden="open ? undefined : 'true'"&gt;
-    &lt;div class="horizontal-tree-children"&gt;
-      &lt;span class="sjf-list-tree-connector" aria-hidden="true" /&gt;
-      &lt;SJFItem value="icon" title="Icon" aria-level="2" /&gt;
-      &lt;SJFItem value="list" title="List" aria-level="2" /&gt;
-    &lt;/div&gt;
-  &lt;/div&gt;
+  &lt;SJFItem v-model:expanded="open" value="components" title="components"&gt;
+    &lt;template #children&gt;
+      &lt;SJFItem value="icon" title="Icon" /&gt;
+      &lt;SJFItem value="list" title="List" /&gt;
+    &lt;/template&gt;
+  &lt;/SJFItem&gt;
 &lt;/SJFList&gt;</code></pre>
       </div>
     </section>
@@ -753,8 +573,10 @@ function toggleSrc() {
             <tr><td><code>item-height-mode</code></td><td>auto | fixed</td><td>默认 auto，随内容增高。fixed 使用每项 size 对应的控件高度</td></tr>
             <tr><td><code>size</code></td><td>SjfSize</td><td>mn | sm | nm | md | lg，内部 Item 自动继承</td></tr>
             <tr><td><code>activeColor</code></td><td>CSS color</td><td>active 前景色及状态底色</td></tr>
-            <tr><td><code>type</code></td><td>list | menu | tree | tabs</td><td>语义与键盘模式；Tree 的层级、展开及 Tabs 面板由外层组合</td></tr>
-            <tr><td><code>SJFItem @toggle</code></td><td>(expanded: boolean)</td><td>Tree 左右键请求展开或收起，不改变选中状态。配合 aria-expanded、aria-controls 和 role="group" 使用。</td></tr>
+            <tr><td><code>type</code></td><td>list | menu | tree | tabs</td><td>语义与键盘模式；Tree 按子项结构生成层级，Tabs 面板由外层组合</td></tr>
+            <tr><td><code>item-children</code></td><td>字段路径或函数</td><td>树数据默认读取 children 数组，有子项才显示箭头。item-value 应在整棵树中唯一。</td></tr>
+            <tr><td><code>SJFItem #children</code></td><td>slot</td><td>子节点自动组成分组，父项显示行内箭头。默认收起，可用 default-expanded 初始展开或 v-model:expanded 控制。</td></tr>
+            <tr><td><code>SJFItem @toggle</code></td><td>(expanded: boolean)</td><td>箭头点击或左右键切换展开时触发，选中值保持不变。</td></tr>
             <tr><td><code>show-tree-lines</code></td><td>boolean</td><td>在 tree 模式下显示层级连线，默认 false</td></tr>
           </tbody>
         </table>
@@ -765,7 +587,7 @@ function toggleSrc() {
 
 <script setup vapor lang="ts">
 import SJFButton from '@/components/Button/index.vue'
-import { computed, nextTick, ref } from 'vue'
+import { computed, ref } from 'vue'
 import SJFCheckbox from '@/components/Checkbox/index.vue'
 import SJFCollapse from '@/components/Collapse/index.vue'
 import SJFDropdown from '@/components/Dropdown/index.vue'
@@ -839,8 +661,6 @@ const treeActive = computed({
     else treeSingleActive.value = value
   },
 })
-const treeOpen = ref(true)
-const treeComponentsOpen = ref(true)
 const showTreeLines = ref(true)
 const horizontalTreeActive = ref('list')
 const horizontalTreeOpen = ref(true)
@@ -851,16 +671,6 @@ function goToRecipe(id: string): void {
   document.getElementById(id)?.scrollIntoView({ block: 'start' })
 }
 
-function toggleTreeBranch(branch: 'src' | 'components' | 'horizontal'): void {
-  const targets = {
-    src: { open: treeOpen, id: 'list-tree-src-node' },
-    components: { open: treeComponentsOpen, id: 'list-tree-components-node' },
-    horizontal: { open: horizontalTreeOpen, id: 'list-horizontal-tree-components-node' },
-  }
-  const target = targets[branch]
-  target.open.value = !target.open.value
-  void nextTick(() => document.getElementById(target.id)?.focus({ preventScroll: true }))
-}
 </script>
 
 <style scoped>
@@ -898,37 +708,6 @@ function toggleTreeBranch(branch: 'src' | 'components' | 'horizontal'): void {
   color: var(--md-sys-color-on-surface-variant);
   font-size: var(--sjf-font-sm);
   line-height: 1.7;
-}
-
-.tree-row {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--sjf-gap-sm);
-  min-width: 0;
-  flex: none;
-}
-
-.tree-row :deep(.tree-parent-item) {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.tree-toggle {
-  position: relative;
-  z-index: 2;
-  flex: none;
-  inline-size: var(--sjf-control-h-sm);
-  block-size: var(--sjf-control-h-sm);
-  display: grid;
-  place-items: center;
-  border-radius: var(--sjf-rd-sm);
-  color: var(--md-sys-color-on-surface-variant);
-}
-
-.tree-toggle:focus-visible {
-  outline: 2px solid var(--md-sys-color-primary);
-  outline-offset: 1px;
 }
 
 .list-stage {
@@ -982,48 +761,6 @@ function toggleTreeBranch(branch: 'src' | 'components' | 'horizontal'): void {
   font-weight: 800;
 }
 
-.tree-chevron {
-  display: inline-grid;
-  place-items: center;
-  transition: transform var(--sjf-motion-slow, 260ms)
-    var(--sjf-motion-ease-standard, cubic-bezier(0.2, 0, 0, 1));
-}
-
-.tree-chevron.is-open {
-  transform: rotate(90deg);
-}
-
-.tree-branch {
-  min-width: 0;
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transform: translateY(-4px);
-  transform-origin: top;
-  visibility: hidden;
-  transition:
-    grid-template-rows var(--sjf-motion-slow, 260ms)
-      var(--sjf-motion-ease-standard, cubic-bezier(0.2, 0, 0, 1)),
-    opacity var(--sjf-motion-normal, 180ms)
-      var(--sjf-motion-ease-standard, cubic-bezier(0.2, 0, 0, 1)),
-    transform var(--sjf-motion-slow, 260ms)
-      var(--sjf-motion-ease-standard, cubic-bezier(0.2, 0, 0, 1)),
-    visibility 0s linear var(--sjf-motion-slow, 260ms);
-}
-
-.tree-branch.is-open {
-  grid-template-rows: 1fr;
-  opacity: 1;
-  transform: translateY(0);
-  visibility: visible;
-  transition-delay: 0s;
-}
-
-.tree-children {
-  min-height: 0;
-  overflow: hidden;
-}
-
 .horizontal-tree-stage {
   overflow-x: auto;
 }
@@ -1037,36 +774,6 @@ function toggleTreeBranch(branch: 'src' | 'components' | 'horizontal'): void {
 
 .horizontal-tree :deep(.sjf-item) {
   border: 1px solid color-mix(in srgb, var(--md-sys-color-outline) 36%, transparent);
-}
-
-.horizontal-tree-branch {
-  min-width: 0;
-  display: grid;
-  grid-template-columns: 0fr;
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    grid-template-columns var(--sjf-motion-slow, 260ms)
-      var(--sjf-motion-ease-standard, cubic-bezier(0.2, 0, 0, 1)),
-    opacity var(--sjf-motion-normal, 180ms)
-      var(--sjf-motion-ease-standard, cubic-bezier(0.2, 0, 0, 1)),
-    visibility 0s linear var(--sjf-motion-slow, 260ms);
-}
-
-.horizontal-tree-branch.is-open {
-  grid-template-columns: 1fr;
-  opacity: 1;
-  visibility: visible;
-  transition-delay: 0s;
-}
-
-.horizontal-tree-children {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  overflow: hidden;
-  white-space: nowrap;
 }
 
 .custom-title,

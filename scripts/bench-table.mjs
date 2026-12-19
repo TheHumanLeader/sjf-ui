@@ -70,7 +70,7 @@ async function mount({page, mode}, count) {
   const times = await page.evaluate(async count => {
     const frame = () => new Promise(requestAnimationFrame)
     const root = document.querySelector('.workspace-grid')
-    const buttons = root.querySelectorAll('.mode-switch button')
+    const buttons = root.querySelectorAll('.mode-switch .sjf-item')
     const viewport = () => root.querySelector('.sjf-table-viewport')
     const samples = []
     for (let i = 0; i < count; i++) {

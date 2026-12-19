@@ -134,7 +134,7 @@ const id = 'sjf-table-settings-' + useId()
 const open = ref(false)
 const columns = ref(false)
 const rail = ref<HTMLElement | null>(null)
-const tab = (i: number) => rail.value?.querySelectorAll<HTMLButtonElement>('[role=tab]')[i]
+const tab = (i: number) => rail.value?.querySelectorAll<HTMLElement>('[role=tab]')[i]
 const queryMode = ref(false)
 function applyQuery(text: string, filters: SjfTableFilter[]) {
   emit('query', text, filters)
@@ -153,8 +153,8 @@ function navigate(event: KeyboardEvent) {
   if (event.key === 'Escape') return close()
   if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
   event.preventDefault()
-  const tabs = [tab(0), tab(1), tab(2)].filter(tab => tab && !tab.disabled)
-  const i = tabs.indexOf(event.currentTarget as HTMLButtonElement)
+  const tabs = [tab(0), tab(1), tab(2)].filter(tab => tab && tab.getAttribute('aria-disabled') !== 'true')
+  const i = tabs.indexOf(event.currentTarget as HTMLElement)
   const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 :
     (i + (event.key === 'ArrowDown' ? 1 : -1) + tabs.length) % tabs.length
   if (next) show(tabs[next] === tab(1))
@@ -176,7 +176,7 @@ function navigate(event: KeyboardEvent) {
   color: var(--md-sys-color-on-surface-variant);
 }
 .rail :deep(.sjf-item__content) { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.rail button {
+.rail :deep(.sjf-item) {
   width: 100%;
   padding: 11px 0;
   display: flex;
@@ -187,17 +187,17 @@ function navigate(event: KeyboardEvent) {
   letter-spacing: 1px;
   border-bottom: 1px solid var(--line);
 }
-.rail button span { writing-mode: vertical-rl; max-height: 10em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rail button[aria-selected="true"] {
+.rail :deep(.sjf-item .sjf-item__content > span:not(.sjf-icon)) { writing-mode: vertical-rl; max-height: 10em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rail :deep(.sjf-item[aria-selected="true"]) {
   color: var(--accent);
   background: var(--paper);
   box-shadow: inset -2px 0 var(--accent);
   font-weight: 650;
 }
-.rail button:disabled { opacity: .55; cursor: default; }
+.rail :deep(.sjf-item[aria-disabled="true"]) { opacity: .55; cursor: default; }
 .rail.left { grid-column: 1; border-left: 0; border-right: 1px solid var(--line); }
-.rail.left button[aria-selected="true"] { box-shadow: inset 2px 0 var(--accent); }
-.rail button:enabled:hover { background: color-mix(in srgb, var(--accent) 7%, var(--paper)); }
+.rail.left :deep(.sjf-item[aria-selected="true"]) { box-shadow: inset 2px 0 var(--accent); }
+.rail :deep(.sjf-item:not([aria-disabled="true"]):hover) { background: color-mix(in srgb, var(--accent) 7%, var(--paper)); }
 .sheet {
   grid-area: 1 / 1 / 2 / 2;
   position: absolute;
